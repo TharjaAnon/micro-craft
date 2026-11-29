@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Micro Craft v0.3</title>
+<title>Micro Craft v0.4</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#dce5ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #cv{position:fixed;inset:0;width:100vw;height:100vh;touch-action:none;display:block}
@@ -39,16 +39,54 @@ select{padding-right:10px}
 #spawn .r{display:flex;gap:6px;flex-wrap:wrap}
 #spawn select{flex:1}
 #hint{position:fixed;left:50%;top:calc(54px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(36,49,61,.85);color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:5px 10px;pointer-events:none;opacity:0;transition:opacity .4s;z-index:6;white-space:nowrap}
-@media (max-width:700px){#res{top:calc(148px + env(safe-area-inset-top))}#log{top:calc(190px + env(safe-area-inset-top))}.brand{font-size:15px;padding:0 8px}#hint{top:calc(190px + env(safe-area-inset-top))}#top select{max-width:170px}#top input{width:84px}}
+
+#quest{left:calc(6px + env(safe-area-inset-left));top:calc(90px + env(safe-area-inset-top));background:rgba(255,255,255,.94);border-radius:12px;padding:8px 10px;width:min(260px,calc(100vw - 20px));box-shadow:0 3px 0 #a5b2be,0 6px 16px rgba(0,0,0,.12);pointer-events:auto;max-height:42vh;overflow:auto}
+#quest h4{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+#quest ol{margin:0;padding:0 0 0 18px;font-size:12px;font-weight:700;color:#24313d;line-height:1.45}
+#quest li{margin:0 0 3px}
+#quest li.done{color:#2d7a20;text-decoration:line-through;font-weight:650}
+#quest li.go{color:#0b5cad}
+#quest .found{margin-top:6px;width:100%}
+#timer{position:fixed;left:50%;top:calc(54px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(36,49,61,.9);color:#fff;font-weight:800;font-size:15px;border-radius:10px;padding:6px 12px;z-index:8;display:none;pointer-events:none;box-shadow:0 3px 0 #1b242c}
+.btn:disabled,button:disabled{opacity:.4;pointer-events:none}
+#craft,#buildp{right:calc(6px + env(safe-area-inset-right));bottom:calc(118px + env(safe-area-inset-bottom));background:#fff;border-radius:14px;padding:10px;box-shadow:0 4px 0 #98a6b3,0 8px 22px rgba(0,0,0,.2);display:none;flex-direction:column;gap:8px;width:min(280px,calc(100vw - 16px));max-height:50vh;overflow:auto;z-index:7}
+#craft.open,#buildp.open{display:flex}
+#craft h4,#buildp h4{margin:0;font-size:14px;color:#24313d}
+#craft .r,#buildp .r{display:flex;gap:6px;flex-wrap:wrap}
+#craft .rec,#buildp .rec{flex:1 1 100%;text-align:left;height:auto;min-height:44px;padding:8px 10px;line-height:1.3}
+#craft .rec b,#buildp .rec b{display:block;font-size:13px}
+#craft .rec small,#buildp .rec small{font-weight:650;color:#5a6874;font-size:11px}
+#stock{font-size:12px;font-weight:700;color:#24313d}
+@media (max-width:700px){
+ #quest{top:calc(196px + env(safe-area-inset-top));max-height:28vh;width:min(220px,calc(100vw - 16px));padding:6px 8px}
+ #res{top:calc(148px + env(safe-area-inset-top))}
+ #timer{top:calc(100px + env(safe-area-inset-top))}
+}
+@media (max-width:700px){
+#log{top:calc(190px + env(safe-area-inset-top))}
+.brand{font-size:15px;padding:0 8px}
+#hint{top:calc(190px + env(safe-area-inset-top))}
+#top select{max-width:140px}#top input{width:72px}
+#quest{top:auto;bottom:calc(210px + env(safe-area-inset-bottom));max-height:22vh;width:min(200px,calc(100vw - 14px));font-size:11px}
+#quest ol{font-size:11px}
+#res{top:calc(148px + env(safe-area-inset-top));max-width:calc(100vw - 12px)}
+#jobs,#ctl{flex-wrap:wrap}
+#bottom{max-height:42vh}
+#timer{top:calc(102px + env(safe-area-inset-top));font-size:13px}
+}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="top" class="hud">
- <div class="brand">Micro Craft <small>v0.3</small></div>
+ <div class="brand">Micro Craft <small>v0.4</small></div>
  <select id="mapType" aria-label="Map type">
-  <option value="camp">Base Camp</option><option value="forest">Forest</option><option value="mine">Mine</option>
-  <option value="village">Village</option><option value="castle">Castle</option><option value="snowy">Snowy</option>
+  <option value="camp">Base Camp</option>
+  <option value="forest">Forest expedition</option>
+  <option value="mine" disabled>Mine (locked)</option>
+  <option value="village" disabled>Village (locked)</option>
+  <option value="castle" disabled>Castle (locked)</option>
+  <option value="snowy" disabled>Snowy (locked)</option>
  </select>
- <select id="style" aria-label="Style"><option value="1">Style 1: Clean Flat</option><option value="2">Style 2: Pixel Texture</option><option value="3">Style 3: Soft Toy</option><option value="4">Style 4: Minimal Grid</option></select>
+ <select id="style" aria-label="Style"><option value="4" selected>Style 4: Minimal Grid</option><option value="1">Style 1: Clean Flat</option><option value="2">Style 2: Pixel Texture</option><option value="3">Style 3: Soft Toy</option></select>
  <input id="seed" aria-label="Seed" spellcheck="false">
  <button class="btn green" id="build">Build</button>
  <button class="btn" id="reroll" title="New random seed">Reroll</button>
@@ -56,7 +94,20 @@ select{padding-right:10px}
 <div id="res" class="hud"></div>
 <div id="log" class="hud"></div>
 <div id="hint"></div>
+<div id="timer" class="hud"></div>
+<div id="quest" class="hud"></div>
 <div id="info" class="hud"></div>
+<div id="craft" class="hud">
+ <h4>Craft</h4>
+ <div id="stock"></div>
+ <div class="r" id="craftList"></div>
+ <button class="btn" id="craftClose">Close</button>
+</div>
+<div id="buildp" class="hud">
+ <h4>Build at camp</h4>
+ <div class="r" id="buildList"></div>
+ <button class="btn" id="buildClose">Close</button>
+</div>
 <div id="spawn" class="hud">
  <h4>Spawn squad (testing)</h4>
  <div class="r"><select id="spJob"><option value="knight">Knight</option><option value="archer">Archer</option><option value="miner">Miner</option><option value="lumberjack">Lumberjack</option><option value="carrier">Carrier</option></select>
@@ -76,6 +127,11 @@ select{padding-right:10px}
   <button class="btn on" data-spd="1">1x</button><button class="btn" data-spd="2">2x</button><button class="btn" data-spd="4">4x</button>
   <span class="sp"></span>
   <button class="btn" id="zout">&minus;</button><button class="btn" id="zin">+</button><button class="btn" id="home">Chest</button>
+  <span class="sp"></span>
+  <button class="btn" id="craftBtn">Craft</button>
+  <button class="btn" id="buildBtn">Build</button>
+  <button class="btn green" id="embarkBtn">Embark</button>
+  <button class="btn red" id="returnBtn" style="display:none">Return</button>
   <span class="sp"></span>
   <button class="btn" id="spawnBtn">Spawn</button>
  </div>
@@ -162,21 +218,24 @@ const TOOLNAME={axe:'Axe',pick:'Pickaxe',any:'any tool',none:'unbreakable'};
 const TIERS={wood:{n:'Wood',lvl:0,dmg:1,work:16,col:'#A0703F'},stone:{n:'Stone',lvl:1,dmg:2,work:24,col:'#8E9196'},iron:{n:'Iron',lvl:2,dmg:3,work:36,col:'#EDEEEF'},gold:{n:'Gold',lvl:0,dmg:2,work:60,col:'#F7C631'},diamond:{n:'Diamond',lvl:3,dmg:4,work:48,col:'#4FDCE0'}};
 const LVLNAME=['Wood','Stone','Iron','Diamond'];
 const JOBS={
+ villager:{n:'Villager',hp:4,spd:2.0,shirt:'#C4A574',pants:'#6B5344',tool:null,gather:1,hand:1},
  knight:{n:'Knight',hp:6,spd:1.9,shirt:'#B3202A',pants:'#3A3F45',tool:'sword',fight:'melee'},
  archer:{n:'Archer',hp:4,spd:2.2,shirt:'#2E8B3A',pants:'#5A3A1E',tool:'bow',fight:'ranged',range:6.5},
  miner:{n:'Miner',hp:4,spd:2.1,shirt:'#1F5FB4',pants:'#2C3E50',tool:'pick',gather:1},
  lumberjack:{n:'Lumberjack',hp:4,spd:2.1,shirt:'#C4281B',pants:'#2C3E50',tool:'axe',gather:1},
+ farmer:{n:'Farmer',hp:4,spd:2.1,shirt:'#C9A227',pants:'#5A3A1E',tool:'hoe',farm:1},
  carrier:{n:'Carrier',hp:4,spd:2.7,shirt:'#E8871E',pants:'#5A3A1E',tool:'pack'},
  zombie:{n:'Zombie',hp:4,spd:1.45,shirt:'#1C9A9E',pants:'#2B3D8F',skin:'#5EA83A',fight:'melee',dmg:2,mob:1},
  skeleton:{n:'Skeleton',hp:3,spd:1.8,shirt:'#D8D8D4',pants:'#BDBDB8',skin:'#E6E6E2',fight:'ranged',range:6,dmg:2,mob:1,tool:'bow'}
 };
-const PJOBS=['knight','archer','miner','lumberjack','carrier'];
+const PJOBS=['villager','lumberjack','miner','knight','farmer','carrier','archer'];
 const PRIO={
  miner:{[M.LOOT]:100,[M.DIAMOND]:90,[M.GOLD]:80,[M.IRON]:70,[M.IRONB]:66,[M.COAL]:60,[M.OBSID]:40,[M.STONE]:30,[M.COBBLE]:26,[M.MOSSY]:26,[M.BRICK]:20,[M.ICEB]:8,[M.EMERALD]:95,[M.GOLDB]:85,[M.REDSTONE]:75,[M.LAPIS]:72,[M.COPPER]:64,[M.COPPERB]:66,[M.QUARTZ]:30,[M.DEEPSLATE]:28,[M.SANDSTONE]:24,[M.TERRA]:22,[M.FURNACE]:14},
- lumberjack:{[M.LOOT]:100,[M.LOG]:60,[M.MSTEM]:50,[M.GATE]:35,[M.BOOKSHELF]:30,[M.CRAFT]:25}
+ lumberjack:{[M.LOOT]:100,[M.LOG]:80,[M.MSTEM]:50,[M.GATE]:35,[M.BOOKSHELF]:30},
+ villager:{[M.LOG]:80,[M.MSTEM]:40}
 };
-const RES=['wood','stone','coal','iron','gold','diamond','copper','redstone','lapis','emerald'];
-const RESCOL={wood:'#B07A45',stone:'#9EA3A8',coal:'#2B2B2B',iron:'#E0B48A',gold:'#FFC92E',diamond:'#3FE3EA',copper:'#E2804A',redstone:'#E52626',lapis:'#2F54C9',emerald:'#2EE06B'};
+const RES=['wood','stone','coal','iron','gold','diamond','copper','redstone','lapis','emerald','wheat'];
+const RESCOL={wood:'#B07A45',stone:'#9EA3A8',coal:'#2B2B2B',iron:'#E0B48A',gold:'#FFC92E',diamond:'#3FE3EA',copper:'#E2804A',redstone:'#E52626',lapis:'#2F54C9',emerald:'#2EE06B',wheat:'#E9C24A'};
 const NAMES=['Alex','Steve','Bea','Pip','Juno','Milo','Nova','Ivy','Otis','Rex','Kai','Luna','Bo','Tess','Finn','Mae','Ash','Rue','Gus','Zia','Tom','Lia','Hob','Wren','Ari','Cole','Dot','Elm','Fay','Hal','Ida','Jax','Kit','Lou','Ned','Oz','Pia','Quin','Remy','Sol','Teo','Uma','Vin','Wyn','Yara','Zed'];
 
 // ================= WORLD STATE =================
@@ -189,7 +248,8 @@ let MAPTYPE='camp',SEEDSTR='lego';
 let chest={x:32,y:24,i:IDX(32,24)},deploy=[],deployRect=null;
 let units=[],critters=[],loots=[],parts=[],arrows=[],floats=[],pings=[];
 const damaged=new Set();const claims=new Map();
-const resources={wood:0,stone:0,coal:0,iron:0,gold:0,diamond:0,copper:0,redstone:0,lapis:0,emerald:0};
+const resources={wood:0,stone:0,coal:0,iron:0,gold:0,diamond:0,copper:0,redstone:0,lapis:0,emerald:0,wheat:0};
+const Wh=new Uint8Array(N);
 let navVer=1,tick=0,simTime=0;
 
 // ================= GENERATION HELPERS =================
@@ -268,44 +328,22 @@ const leafMix=(a)=>()=>{const r=R();let acc=0;for(const[lv,p]of a){acc+=p;if(r<a
 GEN.camp=()=>{
  Gd.fill(G.GRASS);const cx=32,cy=24;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=IDX(x,y);if(NZ2(x*.11,y*.11)>.74)Gd[i]=G.DIRT;else if(NZ(x*.07+30,y*.07+30)>.76)Gd[i]=G.PODZOL;}
- rectG(cx-3,cy-3,7,7,G.COBF,true);
- for(let x=2;x<W-2;x++)if(Math.abs(x-cx)>3)setG(x,cy,G.PATH,true);
- for(let y=3;y<H-2;y++)if(Math.abs(y-cy)>3)setG(cx,y,G.PATH,true);
- for(let x=cx-14;x<=cx+14;x++)setG(x,cy+8,G.PATH,true);
+ rectG(cx-2,cy-2,5,5,G.COBF,true);
+ for(let x=cx-8;x<=cx+8;x++)setG(x,cy,G.PATH,true);
+ for(let y=cy-6;y<=cy+6;y++)if(Math.abs(y-cy)>2)setG(cx,y,G.PATH,true);
  placeChest(cx,cy);
- deploy=[];for(let y=cy-3;y<=cy+3;y++)for(let x=cx-3;x<=cx+3;x++)if(walk(IDX(x,y)))deploy.push(IDX(x,y));deployRect=null;
- // workshop corner and lamps
- setB(cx-4,cy-1,M.CRAFT,1);setB(cx-4,cy+1,M.FURNACE,1);setB(cx+4,cy-1,M.BOOKSHELF,1);setB(cx+4,cy+1,M.CRAFT,1);
- for(const[dx,dy]of[[-6,-1],[7,-1],[-6,1],[7,1]])setB(cx+dx,cy+dy,M.GLOWSTONE,1);
- for(const hx of[cx-13,cx-9,cx+4,cx+8])if(R()<.88)house(hx,cy-5,R()<.4);
- house(cx-13,cy+4,true);house(cx+8,cy+4,false);
- farm(cx+3,cy+2,5,4);
- pen(cx-9,cy+2,6,5,['cow','sheep','sheep','pig']);
- for(const[dx,dy]of[[-3,-3],[3,-3],[-3,3],[3,3]])Dc[IDX(cx+dx,cy+dy)]=D.TORCH;
- for(const[x,y]of[[cx+3,cy+6],[cx+4,cy+6]])if(free(x,y))setB(x,y,M.HAY,1);
- patchOf(cx+14,cy+3,2.7,[M.PUMPKIN,M.MELON],.5);
- // outlying lodges linked by trails
- for(let k=0,n=0;k<80&&n<2;k++){const x=ri(3,W-10),y=ri(3,H-9);if(Math.hypot((x-cx)/1.3,y-cy)<14)continue;
-  if(lodge(x,y,6,5,{items:[M.CRAFT,M.FURNACE,M.LOOT,M.BOOKSHELF]})){const dx0=x+3,tx=cx+(dx0<cx?-4:4);trail(dx0,y+8,tx,cy,G.PATH);n++;}}
- // ponds with reeds
- const pcs=[[cx+19,cy-13],[cx-19,cy-12],[cx+18,cy+13],[cx-20,cy+13]];const p0=ri(0,3);
- pond(pcs[p0][0]+ri(-2,2),pcs[p0][1]+ri(-2,2),ri(3,5));if(R()<.55)pond(pcs[(p0+2)%4][0]+ri(-2,2),pcs[(p0+2)%4][1]+ri(-2,2),ri(2,3));
- // optional desert corner with a pyramid
- if(R()<.5){const dxs=[ri(6,13),ri(W-14,W-7)][ri(0,1)],dys=[ri(6,10),ri(H-11,H-7)][ri(0,1)];
-  ground(dxs,dys,ri(6,7),G.SAND);ground(dxs,dys,ri(3,4),G.REDSAND);if(R()<.7)pyramid(dxs-2,dys-3,5);
-  blob(dxs,dys,7,(x,y)=>{const g=Gd[IDX(x,y)];if(free(x,y)&&(g===G.SAND||g===G.REDSAND)){const r=R();if(r<.06)setB(x,y,M.CACTUS,1);else if(r<.1)Dc[IDX(x,y)]=D.DEAD;}});}
- // terraced hills
- for(let k=0,n=0;k<40&&n<3;k++){const x=ri(4,W-5),y=ri(4,H-5);if(Math.hypot((x-cx)/1.3,y-cy)<15)continue;hill(x,y,ri(3,4)+R(),M.GRASSB);n++;}
- // rocky outcrops with varied ores (cave mouths on trails)
- const tbl=[[M.COAL,.17],[M.IRON,.1],[M.COPPER,.08],[M.LAPIS,.03],[M.GOLD,.02]];
- for(let k=0,n=0;k<80&&n<7;k++){const x=ri(4,W-5),y=ri(4,H-5);if(Math.hypot((x-cx)/1.3,y-cy)<14||!free(x,y))continue;
-  if(n<3)trail(x,y,cx+(x<cx?-5:5),cy+(y<cy?-2:2),G.PATH);oreBlob(x,y,ri(2,3)+R(),tbl);n++;}
- const lp=lvN(6,7,leafMix([[0,.45],[1,.3],[2,.15],[3,.1]]));
- scatterTrees(46,(x,y)=>Math.hypot((x-cx)/1.4,y-cy)>12&&NZ(x*.12,y*.12)>.42,lp);
- for(let k=0;k<22;k++){const x=ri(2,W-3),y=ri(2,H-3);if(Math.hypot((x-cx)/1.4,y-cy)>12)bush(x,y,ri(0,2));}
- shoreDeco();flowers(.05,.08);
+ Dc[IDX(cx+1,cy)]=D.TORCH;
+ for(const[dx,dy]of[[-2,-2],[2,-2],[-2,2],[2,2]])Dc[IDX(cx+dx,cy+dy)]=D.TORCH;
+ deploy=[];deployRect=null;
+ for(let y=cy-3;y<=cy+3;y++)for(let x=cx-3;x<=cx+3;x++)if(walk(IDX(x,y)))deploy.push(IDX(x,y));
+ pond(cx+18,cy-11,ri(3,4));
+ if(R()<.5)pond(cx-18,cy+10,ri(2,3));
+ const lp=leafMix([[0,.5],[1,.3],[2,.15],[3,.05]]);
+ scatterTrees(42,(x,y)=>Math.hypot(x-cx,y-cy)>9&&NZ(x*.12,y*.12)>.4,lp);
+ for(let k=0;k<18;k++){const x=ri(2,W-3),y=ri(2,H-3);if(Math.hypot(x-cx,y-cy)>9)bush(x,y,ri(0,2));}
+ shoreDeco();flowers(.06,.1);
  sprinkle((x,y,i,r)=>{if(Gd[i]===G.GRASS&&r<.006)Dc[i]=D.BERRY;});
- return {soft:[],mobs:[],squad:[['miner','stone',2],['miner','iron',1],['lumberjack','stone',3],['carrier','wood',2],['knight','iron',2],['archer','stone',2]],R:16};
+ return {soft:[],mobs:[],squad:[['villager',null,12]],R:16};
 };
 GEN.forest=()=>{
  Gd.fill(G.GRASS);
@@ -728,8 +766,9 @@ function drawCanopy(c,x,y,px,py,s,i){const m=Mt[i],v=Vr[i],lv=v&7,L=LEAF[lv],cen
  if(center&&style!==3){c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.strokeRect(px+s*.22,py+s*.22,s*.56,s*.56);}}
 
 // ================= TILE =================
+function drawWheatStage(c,px,py,s,st){if(st<=0||st>=3)return;const col=st===1?'#6B8F22':'#8DB82B';c.fillStyle=col;for(let k=0;k<3;k++)for(let j=0;j<3;j++){const x=px+s*(.22+j*.28),y=py+s*(.38+k*.22-(st===2?.1:0));c.fillRect(x-s*.03,y,s*.05,s*(st===1?.12:.2));}if(st===2){c.fillStyle='#C8C84A';for(let k=0;k<3;k++)for(let j=0;j<3;j++){const x=px+s*(.22+j*.28),y=py+s*(.22+k*.26);c.fillRect(x-s*.06,y-s*.05,s*.12,s*.08);}}}
 function drawTile(c,x,y,px,py,s){const i=IDX(x,y);drawGround(c,x,y,px,py,s,i);const m=Mt[i];
- if(m&&Bs[i]===0&&!isCanopyI(i))drawBlock(c,x,y,px,py,s,i,m);else if(Dc[i]&&!isCanopyI(i))drawDeco(c,Dc[i],px,py,s,i);
+ if(m&&Bs[i]===0&&!isCanopyI(i))drawBlock(c,x,y,px,py,s,i,m);else if(Dc[i]&&!isCanopyI(i))drawDeco(c,Dc[i],px,py,s,i);if(Wh[i]&&Wh[i]<3)drawWheatStage(c,px,py,s,Wh[i]);
  castShadow(c,px,py,s,hOf(x,y),x,y);
  if(ST.grid){c.strokeStyle='rgba(0,0,0,.16)';c.lineWidth=1;c.strokeRect(px+.5,py+.5,s-1,s-1);}}
 function drawTopTile(c,x,y,px,py,s){const i=IDX(x,y);if(isCanopyI(i))drawCanopy(c,x,y,px,py,s,i);}
@@ -747,7 +786,7 @@ function flushCaches(){if(allDirty){for(let cy=0;cy<NCY;cy++)for(let cx=0;cx<NCX
 function setStyle(n){style=n;ST=STY[n];allDirty=true;bgPat=null;}
 
 // ================= UNITS & CRITTERS (top-down) =================
-const HELM={knight:null,miner:'#F2CD37',archer:'#22692B',lumberjack:'#34475A',carrier:'#6B4A2A',zombie:'#5EA83A',skeleton:'#ECECE8'};
+const HELM={villager:'#6B5344',knight:null,miner:'#F2CD37',archer:'#22692B',lumberjack:'#34475A',farmer:'#C9A227',carrier:'#6B4A2A',zombie:'#5EA83A',skeleton:'#ECECE8'};
 function drawUnit(c,u,X,Y,z,alpha){const J=JOBS[u.job],T=u.tier?TIERS[u.tier]:null,tc=T?T.col:'#888',skin=J.skin||'#E8B88A';
  c.save();if(alpha!==undefined)c.globalAlpha=alpha;
  c.fillStyle='rgba(18,26,38,.28)';c.beginPath();c.ellipse(X+z*.09,Y+z*.11,z*.36,z*.32,0,0,6.2832);c.fill();
@@ -783,6 +822,7 @@ function drawUnit(c,u,X,Y,z,alpha){const J=JOBS[u.job],T=u.tier?TIERS[u.tier]:nu
  if(tl==='sword'){R(0,-.03,.46,.06,tc);O(0,-.03,.46,.06);R(.02,-.1,.06,.2,'#3A3F45');}
  else if(tl==='pick'){R(0,-.025,.42,.05,'#8B5A2B');R(.34,-.18,.08,.36,tc);O(.34,-.18,.08,.36);}
  else if(tl==='axe'){R(0,-.025,.42,.05,'#8B5A2B');R(.28,-.02,.14,.2,tc);O(.28,-.02,.14,.2);}
+ else if(tl==='hoe'){R(0,-.025,.42,.05,'#8B5A2B');R(.28,-.16,.16,.06,tc);R(.36,-.16,.06,.2,tc);}
  else if(tl==='bow'){c.strokeStyle=u.job==='skeleton'?'#C9C9C4':'#7A4A22';c.lineWidth=Math.max(2,z*.06);c.beginPath();c.arc(.1*z,-.4*z,.36*z,-.9,.9);c.stroke();c.strokeStyle='#eee';c.lineWidth=1;c.beginPath();c.moveTo(.1*z+Math.cos(-.9)*.36*z,-.4*z+Math.sin(-.9)*.36*z);c.lineTo(.1*z+Math.cos(.9)*.36*z,-.4*z+Math.sin(.9)*.36*z);c.stroke();}
  c.restore();
  if(u.job==='knight'){c.fillStyle=tc;c.beginPath();c.arc(.1*z,-.42*z,.17*z,0,6.2832);c.fill();c.strokeStyle=DARK;c.lineWidth=Math.max(1,z*.035);c.stroke();R(.07,-.5,.06,.16,'#B3202A');R(.02,-.45,.16,.06,'#B3202A');}
@@ -837,22 +877,31 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 // ================= ENTITIES =================
 let UID=1;
 function makeUnit(job,tier,x,y,team){const J=JOBS[job];return{id:UID++,job,tier:tier||null,team,x,y,hp:J.hp*2,max:J.hp*2,load:{t:null,n:0},carry:{},state:'idle',tgt:-1,tgtU:null,fetch:null,fetchLoot:null,wc:null,R:10,cd:0,think:Math.random()*.4,face:1,ang:0,angT:0,up:false,walk:Math.random(),moving:false,swing:0,flash:0,name:NAMES[(UID*7)%NAMES.length],bl:new Set(),wander:null,home:{x,y},dead:false};}
-function occupied(x,y){for(const u of units)if(!u.dead&&Math.abs(u.x-x)<.45&&Math.abs(u.y-y)<.45)return true;return false;}
+function occupied(x,y){for(const u of units)if(!u.dead&&Math.abs(u.x-x)<.55&&Math.abs(u.y-y)<.55)return true;return false;}
 function findSpot(cx,cy,maxR){for(let r=0;r<=(maxR||10);r++)for(let k=0;k<Math.max(1,r*8);k++){const a=k/Math.max(1,r*8)*6.283;const x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a)*r);if(!inb(x,y))continue;const i=IDX(x,y);if(walk(i)&&!occupied(x+.5,y+.5))return{x:x+.5,y:y+.5};}return null;}
-function spawnSquad(job,tier,n,cx,cy,team){const out=[];for(let k=0;k<n;k++){const p=findSpot(cx,cy,14);if(!p)break;const u=makeUnit(job,tier,p.x,p.y,team||'p');u.home={x:chest.x+.5,y:chest.y+.5};if(team!=='m'){u.wc={x:chest.x+.5,y:chest.y+.5};u.R=defaultR;u.slot=slotFor(2+units.length%40);}units.push(u);out.push(u);}refreshJobButtons();return out;}
+function assignSlots(){let k=0;for(const u of units){if(u.dead||u.team!=='p')continue;u.slot=slotFor(k++);} }
+function spawnSquad(job,tier,n,cx,cy,team){const out=[];for(let k=0;k<n;k++){const p=findSpot(cx,cy,28);if(!p)break;const u=makeUnit(job,tier,p.x,p.y,team||'p');u.home={x:chest.x+.5,y:chest.y+.5};if(team!=='m'){u.wc={x:chest.x+.5,y:chest.y+.5};u.R=defaultR;}units.push(u);out.push(u);}assignSlots();refreshJobButtons();return out;}
 let defaultR=10;
-function canBreak(u,m){const mm=MAT[m];if(!mm||mm.tool==='none')return false;const tool=u.job==='miner'?'pick':u.job==='lumberjack'?'axe':null;if(!tool)return false;if(mm.tool!=='any'&&mm.tool!==tool)return false;return TIERS[u.tier].lvl>=mm.lvl;}
+function canBreak(u,m){if(MAPTYPE==='camp')return false;const mm=MAT[m];if(!mm||mm.tool==='none')return false;
+ if(u.job==='villager'||JOBS[u.job].hand)return m===M.LOG||m===M.MSTEM;
+ const tool=u.job==='miner'?'pick':u.job==='lumberjack'?'axe':null;if(!tool)return false;if(mm.tool!=='any'&&mm.tool!==tool)return false;return TIERS[u.tier||'wood'].lvl>=mm.lvl;}
+function workOf(u){if(!u.tier||u.job==='villager'||JOBS[u.job].hand)return 6;return TIERS[u.tier].work;}
+const DURAW={wood:40,stone:90,iron:180,gold:30,diamond:450};
+function wearTool(u){if(!u.tier||u.job==='villager')return;u.dura=(u.dura==null?DURAW[u.tier]:u.dura)-1;if(u.dura<=0){toast((u.name||'A unit')+"'s "+TIERS[u.tier].n+' tool broke.');becomeVillager(u);}}
+function becomeVillager(u){u.job='villager';u.tier=null;u.dura=0;u.max=JOBS.villager.hp*2;if(u.hp>u.max)u.hp=u.max;refreshJobButtons();refreshQuest();}
 function hasOpenSide(i){const x=i%W,y=(i/W)|0;return(x>0&&walk(i-1))||(x<W-1&&walk(i+1))||(y>0&&walk(i-W))||(y<H-1&&walk(i+W));}
 function release(u){if(u.tgt>=0){const c=claims.get(u.tgt)||0;if(c<=1)claims.delete(u.tgt);else claims.set(u.tgt,c-1);}u.tgt=-1;}
 const UD=new Int16Array(N);
 function unitBFS(start){UD.fill(-1);if(!walk(start))return;let qh=0,qt=0;UD[start]=0;QB[qt++]=start;while(qh<qt){const c=QB[qh++],x=c%W,y=(c/W)|0,nv=UD[c]+1;
  if(x>0&&UD[c-1]<0&&walk(c-1)){UD[c-1]=nv;QB[qt++]=c-1;}if(x<W-1&&UD[c+1]<0&&walk(c+1)){UD[c+1]=nv;QB[qt++]=c+1;}if(y>0&&UD[c-W]<0&&walk(c-W)){UD[c-W]=nv;QB[qt++]=c-W;}if(y<H-1&&UD[c+W]<0&&walk(c+W)){UD[c+W]=nv;QB[qt++]=c+W;}}}
 function pathTo(i){const x=i%W,y=(i/W)|0;let b=-1;const t=n=>{const v=UD[n];if(v>=0&&(b<0||v<b))b=v;};if(x>0)t(i-1);if(x<W-1)t(i+1);if(y>0)t(i-W);if(y<H-1)t(i+W);return b;}
-function pickBlock(u){const c=u.wc||u.home,R0=u.R,P=PRIO[u.job];const cx=c.x|0,cy=c.y|0;const cand=[];unitBFS(tileOf(u));
- for(let y=Math.max(0,cy-R0);y<=Math.min(H-1,cy+R0);y++)for(let x=Math.max(0,cx-R0);x<=Math.min(W-1,cx+R0);x++){const i=x+y*W,m=Mt[i];if(!m||Bs[i])continue;const p=P[m];if(!p||u.bl.has(i))continue;
-  if((x-c.x)*(x-c.x)+(y-c.y)*(y-c.y)>R0*R0)continue;if((claims.get(i)||0)>=2)continue;if(!canBreak(u,m))continue;const pd=pathTo(i);if(pd<0)continue;cand.push([p-3*pd-(claims.get(i)||0)*6,i]);}
- cand.sort((a,b)=>b[0]-a[0]);const ut=tileOf(u);
- for(let k=0;k<Math.min(4,cand.length);k++){const i=cand[k][1];const d=field('b'+i);if(d[ut]>=0){u.tgt=i;claims.set(i,(claims.get(i)||0)+1);return true;}u.bl.add(i);}
+function pickBlock(u){const c=u.wc||u.home,P=PRIO[u.job];if(!P)return false;const ut=tileOf(u);unitBFS(ut);
+ const collect=(R0)=>{const cand=[],cx=c.x|0,cy=c.y|0,R2=R0*R0;
+  for(let y=Math.max(0,cy-R0);y<=Math.min(H-1,cy+R0);y++)for(let x=Math.max(0,cx-R0);x<=Math.min(W-1,cx+R0);x++){const i=x+y*W,m=Mt[i];if(!m||Bs[i])continue;const p=P[m];if(!p||u.bl.has(i))continue;
+   if((x-c.x)*(x-c.x)+(y-c.y)*(y-c.y)>R2)continue;if((claims.get(i)||0)>=2)continue;if(!canBreak(u,m))continue;const pd=pathTo(i);if(pd<0)continue;cand.push([p-3*pd-(claims.get(i)||0)*6,i]);}
+  cand.sort((a,b)=>b[0]-a[0]);return cand;};
+ let cand=collect(u.R||12);if(!cand.length)cand=collect(36);
+ for(let k=0;k<Math.min(6,cand.length);k++){const i=cand[k][1];const d=field('b'+i);if(d[ut]>=0){u.tgt=i;claims.set(i,(claims.get(i)||0)+1);return true;}u.bl.add(i);}
  return false;}
 function addFloat(x,y,txt,col){floats.push({x,y,t:0,txt,col:col||'#fff'});if(floats.length>60)floats.shift();}
 function spawnBits(x,y,z,cols,n,spd){for(let k=0;k<n;k++){if(parts.length>900)parts.shift();const a=Math.random()*6.283,v=(.6+Math.random())*(spd||1.6);parts.push({x,y,z,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6,vz:2+Math.random()*3.5,c:cols[k%cols.length],l:1.1+Math.random()*.7,ml:1.8,s:.1+Math.random()*.07});}}
@@ -884,9 +933,10 @@ function shoot(u,e,dmg){const dx=e.x-u.x,dy=(e.y-.35)-(u.y-.35),dd=Math.hypot(dx
 const CAP=5,CCAP=15,AGGRO=6;
 function nearestEnemy(u,radC){const c=u.wc||u.home;let best=null,bd=1e9;for(const m of units){if(m.dead||m.team===u.team)continue;const ds=dist(u,m);const guarding=m.tgtU&&m.tgtU.team===u.team&&dist(c,m)<=(radC||0)+8;if(ds<=AGGRO||(radC&&dist(c,m)<=radC)||guarding){const sc=ds-(guarding?3:0);if(sc<bd){bd=sc;best=m;}}}return best;}
 function goHome(u,dt){const c=u.wc||u.home;const sl=u.slot||{dx:0,dy:0};
- if(dist(u,c)>3){if(follow(u,'a'+tileOf(c),dt)!==0)u.moving=false;return;}
- const px=c.x+sl.dx,py=c.y+sl.dy;if(Math.hypot(px-u.x,py-u.y)>.15){const ox=u.x,oy=u.y;moveToward(u,px,py,dt);if(Math.abs(u.x-ox)+Math.abs(u.y-oy)<1e-4){u.moving=false;}}else u.moving=false;}
-function slotFor(k){if(k===0)return{dx:0,dy:0};const r=.62*Math.sqrt(k),a=k*2.39996;return{dx:Math.cos(a)*r,dy:Math.sin(a)*r};}
+ const px=c.x+sl.dx,py=c.y+sl.dy;const d=Math.hypot(px-u.x,py-u.y);
+ if(d<=.2){u.moving=false;return;}const tgt={x:px,y:py};
+ if(d<5){const ox=u.x,oy=u.y;moveToward(u,px,py,dt);if(Math.abs(u.x-ox)+Math.abs(u.y-oy)<1e-4){const p=findSpot(px,py,6);if(p&&Math.hypot(p.x-u.x,p.y-u.y)>.3){u.x=p.x;u.y=p.y;}else u.moving=false;}}else if(follow(u,'t'+tileOf(tgt),dt)<0){moveToward(u,px,py,dt);}}
+function slotFor(k){if(k===0)return{dx:0,dy:.9};const r=.85*Math.sqrt(k)+.7,a=k*2.39996;return{dx:Math.cos(a)*r,dy:Math.sin(a)*r};}
 function fighterAI(u,dt){const J=JOBS[u.job];
  if(u.think<=0){u.think=.3+Math.random()*.2;if(J.mob){let best=null,bd=u.tgtU&&!u.tgtU.dead?9:7;for(const m of units){if(m.dead||m.team===u.team)continue;const ds=dist(u,m);if(ds<bd){bd=ds;best=m;}}u.tgtU=best;}
   else{const e=u.tgtU&&!u.tgtU.dead&&dist(u,u.tgtU)<u.R+6?u.tgtU:null;u.tgtU=nearestEnemy(u,u.R+2)||e;}}
@@ -907,7 +957,7 @@ function gathererAI(u,dt){
  if(u.tgt>=0&&(!Mt[u.tgt]||!PRIO[u.job][Mt[u.tgt]]))release(u);
  if(u.think<=0){u.think=.45+Math.random()*.3;if(u.tgt<0&&!pickBlock(u)&&u.load.n>0){u.state='deposit';return;}}
  if(u.tgt>=0){const st=follow(u,'b'+u.tgt,dt);
-  if(st===1){u.moving=false;const tx=(u.tgt%W)+.5,ty=((u.tgt/W)|0)+.5;u.face=tx<u.x?-1:1;u.angT=Math.atan2(ty-u.y,tx-u.x);u.up=ty<u.y-.6;if(u.cd<=0){u.cd=.4;u.swing=1;hitBlock(u.tgt,TIERS[u.tier].work,u);if(!Mt[u.tgt])release(u);}}
+  if(st===1){u.moving=false;const tx=(u.tgt%W)+.5,ty=((u.tgt/W)|0)+.5;u.face=tx<u.x?-1:1;u.angT=Math.atan2(ty-u.y,tx-u.x);u.up=ty<u.y-.6;if(u.cd<=0){u.cd=.4;u.swing=1;hitBlock(u.tgt,workOf(u),u);wearTool(u);if(!Mt[u.tgt])release(u);}}
   else if(st<0){u.bl.add(u.tgt);release(u);}return;}
  goHome(u,dt);}
 function carrierAI(u,dt){let tot=0;for(const k in u.carry)tot+=u.carry[k];
@@ -928,15 +978,26 @@ function carrierAI(u,dt){let tot=0;for(const k in u.carry)tot+=u.carry[k];
 
 // separation grid
 const headA=new Int32Array(N),nextA=new Int32Array(1024);
-function separate(){headA.fill(-1);const n=Math.min(units.length,1024);for(let k=0;k<n;k++){const u=units[k];if(u.dead)continue;const t=tileOf(u);nextA[k]=headA[t];headA[t]=k;}
- for(let k=0;k<n;k++){const u=units[k];if(u.dead)continue;const tx=u.x|0,ty=u.y|0;
-  for(let yy=ty-1;yy<=ty+1;yy++)for(let xx=tx-1;xx<=tx+1;xx++){if(!inb(xx,yy))continue;for(let j=headA[xx+yy*W];j>=0;j=nextA[j]){if(j<=k)continue;const v=units[j];let dx=v.x-u.x,dy=v.y-u.y;const d2=dx*dx+dy*dy;if(d2>.14||d2===0){if(d2===0){dx=.01;dy=0;}else continue;}
-   const d=Math.sqrt(d2)||.01,p=(.375-d)*.25;const px=dx/d*p,py=dy/d*p;
-   if(walk(((v.x+px)|0)+((v.y+py)|0)*W)){v.x+=px;v.y+=py;}if(walk(((u.x-px)|0)+((u.y-py)|0)*W)){u.x-=px;u.y-=py;}}}}}
+function unstuck(u){if(walk(tileOf(u)))return;const p=findSpot(u.x,u.y,10);if(p){u.x=p.x;u.y=p.y;}}
+function tryShift(u,px,py){if(walk(((u.x+px)|0)+((u.y+py)|0)*W)){u.x+=px;u.y+=py;return true;}
+ if(walk(((u.x+px)|0)+(u.y|0)*W)){u.x+=px;return true;}if(walk((u.x|0)+((u.y+py)|0)*W)){u.y+=py;return true;}return false;}
+function separate(){const SEP=.58,SEP2=SEP*SEP;const n=Math.min(units.length,1024);
+ for(let pass=0;pass<3;pass++){headA.fill(-1);for(let k=0;k<n;k++){const u=units[k];if(u.dead)continue;const t=tileOf(u);nextA[k]=headA[t];headA[t]=k;}
+  for(let k=0;k<n;k++){const u=units[k];if(u.dead)continue;const tx=u.x|0,ty=u.y|0;
+   for(let yy=ty-1;yy<=ty+1;yy++)for(let xx=tx-1;xx<=tx+1;xx++){if(!inb(xx,yy))continue;for(let j=headA[xx+yy*W];j>=0;j=nextA[j]){if(j<=k)continue;const v=units[j];let dx=v.x-u.x,dy=v.y-u.y;let d2=dx*dx+dy*dy;if(d2===0){dx=.05*((k&1)?1:-1);dy=.05;d2=dx*dx+dy*dy;}if(d2>=SEP2)continue;
+    const d=Math.sqrt(d2),p=(SEP-d)*.7;tryShift(v,dx/d*p,dy/d*p);tryShift(u,-dx/d*p,-dy/d*p);
+    const d2b=(v.x-u.x)*(v.x-u.x)+(v.y-u.y)*(v.y-u.y);if(d2b<.09){const p2=findSpot(v.x,v.y,8);if(p2){v.x=p2.x;v.y=p2.y;}}}}}}
+ for(let k=0;k<n;k++)if(!units[k].dead)unstuck(units[k]);}
+function minUnitDist(){let m=1e9,onSolid=0;for(let i=0;i<units.length;i++){const a=units[i];if(a.dead)continue;if(!walk(tileOf(a)))onSolid++;
+  for(let j=i+1;j<units.length;j++){const b=units[j];if(b.dead)continue;const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<m)m=d;}}return{min:m,onSolid,n:units.filter(u=>!u.dead).length};}
 
 function update(dt){tick++;simTime+=dt;
+ if(onExpedition){expT+=dt;if(expT>=expLimit){returnToCamp();return;}}
+ if(MAPTYPE==='camp'){wheatAcc+=dt;if(wheatAcc>=12){wheatAcc-=12;growWheat(1);}}
  for(const u of units){if(u.dead)continue;u.cd-=dt;u.think-=dt;u.flash-=dt;if(u.swing>0)u.swing=Math.max(0,u.swing-dt*3.5);u.moving=false;
-  const J=JOBS[u.job];if(J.fight)fighterAI(u,dt);else if(J.gather)gathererAI(u,dt);else carrierAI(u,dt);}
+  const J=JOBS[u.job];
+  if(MAPTYPE==='camp'&&u.team==='p'&&!J.fight){if(J.farm)farmerAI(u,dt);else if(blueprints.length&&u.job!=='carrier')buildAI(u,dt);else goHome(u,dt);}
+  else if(J.fight)fighterAI(u,dt);else if(J.gather)gathererAI(u,dt);else if(J.farm)farmerAI(u,dt);else carrierAI(u,dt);}
  for(const u of units){let d=u.angT-u.ang;d=Math.atan2(Math.sin(d),Math.cos(d));u.ang+=d*Math.min(1,dt*14);}
  separate();
  for(let k=arrows.length-1;k>=0;k--){const a=arrows[k];a.x+=a.vx*dt;a.y+=a.vy*dt;a.l-=dt;let hit=false;
@@ -949,22 +1010,173 @@ function update(dt){tick++;simTime+=dt;
  for(const a of critters){a.wt-=dt;if(a.wt>0)continue;if(!a.tx||Math.hypot(a.tx-a.x,a.ty-a.y)<.1){a.tx=a.x0+Math.random()*(a.x1-a.x0);a.ty=a.y0+Math.random()*(a.y1-a.y0);a.wt=1+Math.random()*3;continue;}
   const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),s=Math.min(d,.7*dt);a.x+=dx/d*s;a.y+=dy/d*s;a.face=dx<0?-1:1;a.walk+=dt;}
  for(const L of loots)L.b+=dt;}
+
+// ================= V0.4 CAMP / EXPEDITION / BUILD =================
+let onExpedition=false,expT=0,expLimit=240,campSnap=null,trips=0,woodBrought=0;
+let toolStock={axe_wood:0,pick_wood:0,sword_wood:0,hoe_wood:0};
+let houses=0,farms=0,wallCount=0,hasWorkbench=0,campSecure=false,assignedJobs=0;
+let blueprints=[],buildKind=null,wheatAcc=0;
+const EXP_TIME={forest:240,mine:300,village:360,castle:480,snowy:300};
+const RECIPES=[
+ {id:'axe_wood',n:'Wooden Axe',job:'lumberjack',tier:'wood',cost:{wood:3},need:'bench'},
+ {id:'pick_wood',n:'Wooden Pickaxe',job:'miner',tier:'wood',cost:{wood:3},need:'bench'},
+ {id:'sword_wood',n:'Wooden Sword',job:'knight',tier:'wood',cost:{wood:2},need:'bench'},
+ {id:'hoe_wood',n:'Wooden Hoe',job:'farmer',tier:'wood',cost:{wood:2},need:'bench'}
+];
+const BUILDS=[
+ {id:'workbench',n:'Workbench',w:1,h:1,cost:{wood:8},work:8},
+ {id:'house',n:'House 3×3',w:3,h:3,cost:{wood:24},work:24},
+ {id:'farm',n:'Farm plot',w:5,h:4,cost:{wood:8},work:10},
+ {id:'fence',n:'Fence',w:1,h:1,cost:{wood:1},work:2},
+ {id:'wall',n:'Stone wall',w:1,h:1,cost:{stone:1},work:3},
+ {id:'gate',n:'Gate',w:1,h:1,cost:{wood:4},work:6},
+ {id:'tower',n:'Watchtower',w:3,h:3,cost:{stone:20,wood:4},work:28}
+];
+const QUEST=[
+ {id:'exp',t:'Go on a forest expedition',ok:()=>trips>0},
+ {id:'wood',t:'Return with 20 wood',ok:()=>woodBrought>=20},
+ {id:'bench',t:'Build a workbench at camp',ok:()=>hasWorkbench>0},
+ {id:'tools',t:'Craft 4 tools and assign jobs',ok:()=>assignedJobs>=4},
+ {id:'houses',t:'Build 2 houses',ok:()=>houses>=2},
+ {id:'farm',t:'Build a farm',ok:()=>farms>=1},
+ {id:'walls',t:'Build 8 walls or fences',ok:()=>wallCount>=8},
+ {id:'found',t:'Secure the camp',ok:()=>campSecure}
+];
+function costOk(cost){for(const k in cost)if((resources[k]||0)<cost[k])return false;return true;}
+function payCost(cost){for(const k in cost)resources[k]-=cost[k];}
+function costTxt(cost){return Object.keys(cost).map(k=>cost[k]+' '+k).join(', ');}
+function resetProgress(){onExpedition=false;expT=0;campSnap=null;trips=0;woodBrought=0;toolStock={axe_wood:0,pick_wood:0,sword_wood:0,hoe_wood:0};houses=0;farms=0;wallCount=0;hasWorkbench=0;campSecure=false;assignedJobs=0;blueprints=[];buildKind=null;wheatAcc=0;Wh.fill(0);for(const k of Object.keys(resources))resources[k]=0;}
+function packUnit(u){return{id:u.id,job:u.job,tier:u.tier,dura:u.dura,hp:u.hp,max:u.max,name:u.name,dead:!!u.dead};}
+function snapshotCamp(){return{Gd:Gd.slice(),Mt:Mt.slice(),Tp:Tp.slice(),Bs:Bs.slice(),Vr:Vr.slice(),Dc:Dc.slice(),Rs:Rs.slice(),Hp:Float32Array.from(Hp),GN:Float32Array.from(GN),Wh:Wh.slice(),chest:{x:chest.x,y:chest.y,i:chest.i},resources:{...resources},units:units.filter(u=>u.team==='p').map(packUnit),critters:critters.map(a=>({...a})),blueprints:blueprints.map(b=>({...b})),seed:SEEDSTR,houses,farms,wallCount,hasWorkbench,campSecure,assignedJobs,toolStock:{...toolStock},trips,woodBrought,popStay:null};}
+function applySnapWorld(sn){Gd.set(sn.Gd);Mt.set(sn.Mt);Tp.set(sn.Tp);Bs.set(sn.Bs);Vr.set(sn.Vr);Dc.set(sn.Dc);Rs.set(sn.Rs);Hp.set(sn.Hp);GN.set(sn.GN);if(sn.Wh)Wh.set(sn.Wh);else Wh.fill(0);chest={...sn.chest};blueprints=sn.blueprints.map(b=>({...b}));houses=sn.houses;farms=sn.farms;wallCount=sn.wallCount;hasWorkbench=sn.hasWorkbench;campSecure=sn.campSecure;assignedJobs=sn.assignedJobs;toolStock={...sn.toolStock};trips=sn.trips;woodBrought=sn.woodBrought;}
+function mapsUnlocked(){return campSecure;}
+function refreshMapOptions(){const lock=!mapsUnlocked();['mine','village','castle','snowy'].forEach(id=>{const o=[...document.querySelectorAll('#mapType option')].find(x=>x.value===id);if(o){o.disabled=lock;const base=id[0].toUpperCase()+id.slice(1);o.textContent=lock?base+' (locked)':base;}});}
+function embark(type,party){if(onExpedition)return{ok:false,err:'already out'};if(MAPTYPE!=='camp')return{ok:false,err:'embark from camp'};if(type==='camp')return{ok:false,err:'pick an expedition'};if(!GEN[type])return{ok:false,err:'bad map'};if(type!=='forest'&&!campSecure)return{ok:false,err:'secure the camp first'};
+ const going=party&&party.length?party:((sel.length?sel:units).filter(u=>u.team==='p'&&!u.dead));
+ if(!going.length)return{ok:false,err:'no units'};
+ campSnap=snapshotCamp();campSnap.partyIds=going.map(u=>u.id);campSnap.stay=units.filter(u=>u.team==='p'&&!going.includes(u)).map(packUnit);
+ const seed=Math.random().toString(36).slice(2,8);
+ generate(type,seed,{embark:1,party:going.map(packUnit)});
+ onExpedition=true;expT=0;expLimit=EXP_TIME[type]||240;
+ for(const k of Object.keys(resources))resources[k]=0;
+ toast('Expedition: '+type+' with '+going.length+' villager'+(going.length===1?'':'s')+' — loot returns to the Master Chest. '+fmtTime(expLimit)+' limit.');
+ refreshExpeditionUI();return{ok:true};}
+function haulFromParty(list){const haul={};const add=(k,n)=>{if(!n)return;haul[k]=(haul[k]||0)+n;};
+ for(const k of Object.keys(resources))add(k,resources[k]);
+ for(const u of list){if(!u||u.dead)continue;if(u.load&&u.load.n)add(u.load.t,u.load.n);if(u.carry)for(const k in u.carry)add(k,u.carry[k]);}
+ return haul;}
+function returnToCamp(){if(!onExpedition||!campSnap)return{ok:false,err:'not on expedition'};
+ const haul=haulFromParty(units);
+ const living=new Set(units.filter(u=>u.team==='p'&&!u.dead).map(u=>u.id));
+ const party=units.filter(u=>u.team==='p'&&!u.dead).map(packUnit);
+ const deadIds=(campSnap.partyIds||[]).filter(id=>!living.has(id));
+ const woodGain=haul.wood||0;
+ const sn=campSnap;onExpedition=false;campSnap=null;
+ generate('camp',sn.seed,{restore:sn,party,haul,deadIds});
+ woodBrought+=woodGain;trips=Math.max(trips,sn.trips+1);
+ const bits=Object.keys(haul).filter(k=>haul[k]).map(k=>haul[k]+' '+k).join(', ')||'nothing';
+ toast('Returned to camp with '+bits+'.');refreshExpeditionUI();refreshQuest();return{ok:true,haul};}
+function fmtTime(t){t=Math.max(0,Math.ceil(t));const m=(t/60)|0,sec=t%60;return m+':'+(sec<10?'0':'')+sec;}
+function refreshExpeditionUI(){const ret=$('returnBtn'),emb=$('embarkBtn'),tm=$('timer');
+ if(ret)ret.style.display=onExpedition?'':'none';
+ if(emb)emb.style.display=onExpedition?'none':'';
+ if(tm){tm.style.display=onExpedition?'block':'none';if(onExpedition)tm.textContent='Return in '+fmtTime(expLimit-expT);}
+ refreshMapOptions();const mt=$('mapType');if(mt&&document.activeElement!==mt)mt.value=MAPTYPE;}
+function craftItem(id){if(MAPTYPE!=='camp'){toast('Craft at camp.');return false;}
+ if(!hasWorkbench){toast('Build a workbench first.');return false;}
+ const r=RECIPES.find(x=>x.id===id);if(!r)return false;if(!costOk(r.cost)){toast('Need '+costTxt(r.cost)+'.');return false;}
+ payCost(r.cost);toolStock[r.id]=(toolStock[r.id]||0)+1;toast('Crafted '+r.n+'. Assign it to a villager.');refreshCraft();refreshQuest();return true;}
+function assignTool(id,who){if(MAPTYPE!=='camp'){toast('Assign jobs at camp.');return false;}
+ if(!(toolStock[id]>0)){toast('No '+id+' in stock. Craft one first.');return false;}
+ const r=RECIPES.find(x=>x.id===id);if(!r)return false;
+ let u=who||sel.find(x=>x.team==='p'&&!x.dead&&x.job==='villager');
+ if(!u)u=units.filter(x=>x.team==='p'&&!x.dead&&x.job==='villager').sort((a,b)=>Math.hypot(a.x-chest.x,a.y-chest.y)-Math.hypot(b.x-chest.x,b.y-chest.y))[0];
+ if(!u){toast('No jobless villager to take that tool.');return false;}
+ toolStock[id]--;u.job=r.job;u.tier=r.tier;u.dura=DURAW[r.tier];u.max=JOBS[r.job].hp*2;u.hp=u.max;
+ assignedJobs++;refreshJobButtons();refreshCraft();refreshQuest();setSel([u]);
+ toast(u.name+' is now a '+JOBS[r.job].n+' ('+r.n+').');return true;}
+function canPlace(kind,x,y){const b=BUILDS.find(z=>z.id===kind);if(!b)return false;
+ if(x<1||y<1||x+b.w>=W-1||y+b.h>=H-1)return false;
+ for(let yy=y;yy<y+b.h;yy++)for(let xx=x;xx<x+b.w;xx++){const i=IDX(xx,yy);if(!walk(i)||Mt[i]||(xx===chest.x&&yy===chest.y))return false;
+  if(blueprints.some(p=>xx>=p.x&&xx<p.x+p.w&&yy>=p.y&&yy<p.y+p.h))return false;}
+ return true;}
+function placeBuild(kind,x,y){if(MAPTYPE!=='camp'){toast('Build only at the base camp.');return false;}
+ const b=BUILDS.find(z=>z.id===kind);if(!b)return false;if(!costOk(b.cost)){toast('Need '+costTxt(b.cost)+'.');return false;}
+ if(!canPlace(kind,x,y)){toast("Can't place that here.");return false;}
+ payCost(b.cost);blueprints.push({id:kind,x,y,w:b.w,h:b.h,prog:0,need:b.work});toast('Blueprint: '+b.n+'. Villagers will build it.');refreshQuest();return true;}
+function finishBuild(bp){const x=bp.x,y=bp.y;
+ if(bp.id==='workbench'){setB(x,y,M.CRAFT,1);Rs[IDX(x,y)]=1;hasWorkbench=1;toast('Workbench is ready. Open Craft.');}
+ else if(bp.id==='house'){for(let dy=0;dy<3;dy++)for(let dx=0;dx<3;dx++){const role=dy===0?3:dy===1?2:1;let v=role;if(dy===2&&dx===1)v|=8;if(dy===2&&dx!==1)v|=16;setB(x+dx,y+dy,M.PLANKS,dy===1?3:2,0,v);Rs[IDX(x+dx,y+dy)]=1;}
+  if(inb(x+1,y+3)&&walk(IDX(x+1,y+3)))Dc[IDX(x+1,y+3)]=D.MAT;houses++;toast('House complete. Population cap +3.');}
+ else if(bp.id==='farm'){for(let yy=y;yy<y+bp.h;yy++)for(let xx=x;xx<x+bp.w;xx++){const i=IDX(xx,yy);if(Mt[i])continue;Gd[i]=G.FARM;Dc[i]=0;Wh[i]=1;Rs[i]=1;}farms++;toast('Farm is planted.');}
+ else if(bp.id==='fence'){setB(x,y,M.FENCE,1);Rs[IDX(x,y)]=1;wallCount++;}
+ else if(bp.id==='wall'){setB(x,y,M.COBBLE,2);Rs[IDX(x,y)]=1;wallCount++;}
+ else if(bp.id==='gate'){setB(x,y,M.GATE,2);Rs[IDX(x,y)]=1;wallCount++;}
+ else if(bp.id==='tower'){for(let dy=0;dy<3;dy++)for(let dx=0;dx<3;dx++){setB(x+dx,y+dy,M.BRICK,3);Rs[IDX(x+dx,y+dy)]=1;}Dc[IDX(x+1,y+3)]=D.TORCH;}
+ markTile(x,y);navVer++;allDirty=true;refreshQuest();}
+function buildAI(u,dt){const bp=blueprints[0];if(!bp){goHome(u,dt);return;}
+ const cx=bp.x+bp.w/2,cy=bp.y+bp.h/2;const spots=[];
+ for(let yy=bp.y-1;yy<=bp.y+bp.h;yy++)for(let xx=bp.x-1;xx<=bp.x+bp.w;xx++){if(!inb(xx,yy))continue;const edge=xx<bp.x||yy<bp.y||xx>=bp.x+bp.w||yy>=bp.y+bp.h;if(edge&&walk(IDX(xx,yy)))spots.push({x:xx+.5,y:yy+.5});}
+ let best=null,bd=1e9;for(const p of spots){const d=Math.hypot(p.x-u.x,p.y-u.y);if(d<bd){bd=d;best=p;}}
+ if(best&&bd>0.7){follow(u,'t'+IDX(best.x|0,best.y|0),dt);return;}
+ u.moving=false;u.swing=1;if(u.cd<=0){u.cd=.35;bp.prog+=1;if(bp.prog>=bp.need){finishBuild(bp);blueprints.shift();}}}
+function farmerAI(u,dt){if(u.state==='deposit'){const st=follow(u,'b'+chest.i,dt);if(st===1){deposit(u);u.state='idle';}else if(st<0)u.state='idle';return;}
+ if(u.load.n>=CAP){u.state='deposit';return;}
+ if(u.think<=0){u.think=.4;let best=-1,bd=1e9;for(let i=0;i<N;i++){if(Wh[i]!==3)continue;const d=Math.hypot((i%W)+.5-u.x,((i/W)|0)+.5-u.y);if(d<bd){bd=d;best=i;}}u.tgt=best;}
+ if(u.tgt>=0&&Wh[u.tgt]===3){const st=follow(u,'b'+u.tgt,dt);if(st===1){u.moving=false;if(u.cd<=0){u.cd=.4;u.swing=1;Wh[u.tgt]=0;Dc[u.tgt]=0;markTile(u.tgt%W,(u.tgt/W)|0);giveLoad(u,'wheat',2,u.tgt%W,(u.tgt/W)|0);u.tgt=-1;}}return;}
+ if(blueprints.length){buildAI(u,dt);return;}goHome(u,dt);}
+function growWheat(n){n=n||1;for(let k=0;k<n;k++)for(let i=0;i<N;i++){if(Gd[i]===G.FARM&&Wh[i]>0&&Wh[i]<3){Wh[i]++;if(Wh[i]===3)Dc[i]=D.WHEAT;markTile(i%W,(i/W)|0);}}}
+function foundCamp(){if(campSecure)return true;if(!(trips>0&&woodBrought>=20&&hasWorkbench&&assignedJobs>=4&&houses>=2&&farms>=1&&wallCount>=8)){toast('Finish the starting checklist first.');return false;}
+ campSecure=true;refreshMapOptions();refreshQuest();toast('Camp secured. Mine, village, castle and snowy expeditions are open. Gathering stays off at camp.');return true;}
+function refreshQuest(){const e=$('quest');if(!e)return;const lock=QUEST.every(q=>q.id==='found'||q.ok());
+ e.innerHTML='<h4>Starting camp <button class="btn" style="height:26px;font-size:11px;min-width:0;padding:0 8px" id="questHide">Hide</button></h4><ol>'+
+  QUEST.map(q=>'<li class="'+(q.ok()?'done':'')+'">'+q.t+'</li>').join('')+'</ol>'+
+  (campSecure?'<div style="margin-top:6px;font-size:11px;font-weight:700;color:#2d7a20">Camp secured. Expeditions unlocked. No gathering here.</div>':
+   (lock?'<button class="btn green found" id="foundBtn">Secure camp</button>':'<button class="btn found" id="foundBtn" disabled>Secure camp</button>'));
+ const hb=$('questHide');if(hb)hb.onclick=()=>{e.style.display='none';};
+ const fb=$('foundBtn');if(fb)fb.onclick=()=>foundCamp();}
+function refreshCraft(){const box=$('craftList'),st=$('stock');if(st)st.textContent='Stock: '+RECIPES.map(r=>(toolStock[r.id]||0)+' '+r.n.replace('Wooden ','')).join(' · ')||'empty';
+ if(!box)return;box.innerHTML=RECIPES.map(r=>{const can=hasWorkbench&&costOk(r.cost);return '<button class="btn rec" data-craft="'+r.id+'" '+(can?'':'disabled')+'><b>'+r.n+'</b><small>'+costTxt(r.cost)+(hasWorkbench?'':' · needs workbench')+' · tap again to assign</small></button>';}).join('')+
+  RECIPES.map(r=>'<button class="btn rec green" data-assign="'+r.id+'" '+((toolStock[r.id]>0)?'':'disabled')+'><b>Assign '+r.n+'</b><small>'+(toolStock[r.id]||0)+' in stock · select a villager, or nearest is used</small></button>').join('');
+ box.querySelectorAll('[data-craft]').forEach(b=>b.onclick=()=>craftItem(b.dataset.craft));
+ box.querySelectorAll('[data-assign]').forEach(b=>b.onclick=()=>assignTool(b.dataset.assign));}
+function refreshBuild(){const box=$('buildList');if(!box)return;box.innerHTML=BUILDS.map(b=>{const on=buildKind===b.id;return '<button class="btn rec'+(on?' on':'')+'" data-build="'+b.id+'" '+(costOk(b.cost)?'':'disabled')+'><b>'+b.n+(on?' · placing':'')+'</b><small>'+costTxt(b.cost)+' · '+b.w+'×'+b.h+'</small></button>';}).join('');
+ box.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{buildKind=buildKind===b.dataset.build?null:b.dataset.build;$('buildp').classList.add('open');hint(buildKind?'Tap the map to place a '+BUILDS.find(z=>z.id===buildKind).n:'Placement cancelled');refreshBuild();});}
+function openPanel(id,on){['craft','buildp','spawn'].forEach(x=>{const e=$(x);if(!e)return;if(x===id)e.classList.toggle('open',on!==undefined?on:!e.classList.contains('open'));else e.classList.remove('open');});if(id==='craft')refreshCraft();if(id==='buildp')refreshBuild();}
+
 // ================= GENERATE =================
 function syncHash(){try{history.replaceState(null,'','#map='+MAPTYPE+'&seed='+encodeURIComponent(SEEDSTR)+'&style='+style);}catch(e){}}
-function generate(type,seedStr){MAPTYPE=type;SEEDSTR=String(seedStr);SEEDN=hashStr(SEEDSTR+'|'+type);R=mulberry32(SEEDN);NZ=makeNoise(SEEDN^0x9e3779b9);NZ2=makeNoise(SEEDN^0x51ed27);
- Gd.fill(0);Mt.fill(0);Tp.fill(0);Bs.fill(0);Vr.fill(0);Dc.fill(0);Rs.fill(0);Hp.fill(0);
- units=[];critters=[];loots=[];parts=[];arrows=[];floats=[];pings=[];sel=[];fields.clear();claims.clear();damaged.clear();UID=1;
- const spec=GEN[type]();defaultR=spec.R||10;
+function generate(type,seedStr,opts){opts=opts||{};
+ if(opts.restore){MAPTYPE='camp';SEEDSTR=opts.restore.seed||seedStr;applySnapWorld(opts.restore);
+  units=[];critters=opts.restore.critters||[];loots=[];parts=[];arrows=[];floats=[];pings=[];sel=[];fields.clear();claims.clear();damaged.clear();
+  const byId={};for(const p of (opts.restore.units||[]))byId[p.id]=p;
+  for(const p of (opts.party||[])){byId[p.id]=p;}
+  for(const id of (opts.deadIds||[])){if(byId[id])byId[id].dead=true;}
+  UID=1;
+  for(const p of Object.values(byId)){if(p.dead)continue;const sp=findSpot(chest.x,chest.y,16)||{x:chest.x+.5,y:chest.y+1.5};
+   const u=makeUnit(p.job,p.tier,sp.x,sp.y,'p');u.name=p.name;u.hp=p.hp;u.max=p.max;u.dura=p.dura;u.id=p.id;u.home={x:chest.x+.5,y:chest.y+.5};u.wc={x:chest.x+.5,y:chest.y+.5};units.push(u);UID=Math.max(UID,p.id+1);}
+  if(opts.haul){for(const k in opts.haul)resources[k]=(opts.restore.resources[k]||0)+(opts.haul[k]||0);}
+  else{for(const k of Object.keys(resources))resources[k]=opts.restore.resources[k]||0;}
+  assignSlots();
+  deploy=[];for(let y=chest.y-3;y<=chest.y+3;y++)for(let x=chest.x-3;x<=chest.x+3;x++)if(inb(x,y)&&walk(IDX(x,y)))deploy.push(IDX(x,y));deployRect=null;
+  navVer++;allDirty=true;flushCaches();centerOn(chest.x+.5,chest.y);refreshJobButtons();refreshQuest();refreshExpeditionUI();updateInfo();syncHash();return;}
+ if(type==='camp'&&!opts.embark&&!opts.keepProgress)resetProgress();
+ MAPTYPE=type;SEEDSTR=String(seedStr);SEEDN=hashStr(SEEDSTR+'|'+type);R=mulberry32(SEEDN);NZ=makeNoise(SEEDN^0x9e3779b9);NZ2=makeNoise(SEEDN^0x51ed27);
+ Gd.fill(0);Mt.fill(0);Tp.fill(0);Bs.fill(0);Vr.fill(0);Dc.fill(0);Rs.fill(0);Hp.fill(0);Wh.fill(0);
+ units=[];critters=[];loots=[];parts=[];arrows=[];floats=[];pings=[];sel=[];fields.clear();claims.clear();damaged.clear();blueprints=[];
+ if(!opts.embark&&!opts.keepProgress)UID=1;
+ const spec=GEN[type]();defaultR=type==='camp'?(spec.R||16):Math.max(spec.R||10,32);
  const reach=ensureConnected(deploy.length?deploy:[chest.i],spec.soft||[]);
  for(let i=0;i<N;i++)GN[i]=fbm(NZ2,(i%W)*.13+50,((i/W)|0)*.13+50,2);
  navVer++;
- // hostile mobs on reachable ground away from the deploy zone
  const okCells=[];for(let i=0;i<N;i++){if(!reach[i]||!walk(i))continue;const x=i%W,y=(i/W)|0;if(Math.hypot(x-chest.x,y-chest.y)<19)continue;const a=spec.mobArea;if(a&&(x<a.x0||x>a.x1||y<a.y0||y>a.y1)&&R()<.7)continue;okCells.push(i);}
- for(const[job,n]of spec.mobs){for(let k=0;k<n&&okCells.length;k++){const i=okCells.splice(Math.floor(R()*okCells.length),1)[0];const u=makeUnit(job,null,(i%W)+.5,((i/W)|0)+.5,'m');units.push(u);}}
- for(const[job,tier,n]of spec.squad)spawnSquad(job,tier,n,chest.x,chest.y+(deployRect?-1:0));
+ const mobList=(opts.embark&&!campSecure)?[]:spec.mobs;
+ for(const[job,n]of mobList){for(let k=0;k<n&&okCells.length;k++){const i=okCells.splice(Math.floor(R()*okCells.length),1)[0];const u=makeUnit(job,null,(i%W)+.5,((i/W)|0)+.5,'m');units.push(u);}}
+ if(opts.embark&&opts.party){for(const p of opts.party){const sp=findSpot(chest.x,chest.y+(deployRect?-1:0),16);if(!sp)break;const u=makeUnit(p.job,p.tier,sp.x,sp.y,'p');u.name=p.name;u.hp=p.hp;u.max=p.max;u.dura=p.dura;u.id=p.id;u.home={x:chest.x+.5,y:chest.y+.5};u.wc={x:chest.x+.5,y:chest.y+.5};u.R=defaultR;u.home={x:chest.x+.5,y:chest.y+.5};u.wc={x:chest.x+.5,y:chest.y+.5};units.push(u);UID=Math.max(UID,p.id+1);}assignSlots();}
+ else{for(const[job,tier,n]of spec.squad)spawnSquad(job,tier,n,chest.x,chest.y+(deployRect?-1:0));}
  allDirty=true;flushCaches();
  const sp=$('seed');if(sp&&document.activeElement!==sp)sp.value=SEEDSTR;const mt=$('mapType');if(mt)mt.value=type;
- centerOn(chest.x+.5,chest.y-(deployRect?6:0));refreshJobButtons();updateInfo();
+ centerOn(chest.x+.5,chest.y-(deployRect?6:0));refreshJobButtons();refreshQuest();refreshExpeditionUI();updateInfo();
  syncHash();
 }
 
@@ -1021,7 +1233,11 @@ function render(){
  ctx.textAlign='center';ctx.font='800 '+Math.round(Math.max(11*DPR,z*.32))+'px system-ui,sans-serif';ctx.lineWidth=Math.max(2,z*.08);ctx.strokeStyle='rgba(20,25,35,.85)';
  for(const f of floats){const a=1-f.t/1.4;ctx.globalAlpha=a;const sx=f.x*z+ox,sy=(f.y-f.t*.8)*z+oy;ctx.strokeText(f.txt,sx,sy);ctx.fillStyle=f.col;ctx.fillText(f.txt,sx,sy);}ctx.globalAlpha=1;
  if(boxSel){const x=Math.min(boxSel.x0,boxSel.x1),y=Math.min(boxSel.y0,boxSel.y1),w=Math.abs(boxSel.x1-boxSel.x0),h=Math.abs(boxSel.y1-boxSel.y0);ctx.fillStyle='rgba(255,225,77,.15)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#FFE14D';ctx.lineWidth=2*DPR;ctx.strokeRect(x,y,w,h);}
+ for(const bp of blueprints){ctx.fillStyle='rgba(80,160,255,.28)';ctx.fillRect(X(bp.x),Y(bp.y),bp.w*z,bp.h*z);ctx.strokeStyle='rgba(30,90,180,.95)';ctx.lineWidth=Math.max(2,z*.06);ctx.setLineDash([z*.2,z*.12]);ctx.strokeRect(X(bp.x),Y(bp.y),bp.w*z,bp.h*z);ctx.setLineDash([]);
+  const pr=bp.prog/bp.need,bx=X(bp.x)+z*.15,by=Y(bp.y)-z*.22,bw=bp.w*z-.3*z,bh=z*.12;ctx.fillStyle='rgba(20,25,35,.7)';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#4caf3a';ctx.fillRect(bx,by,bw*pr,bh);}
+ if(buildKind){/* ghost is on next tap; hint is enough */}
 }
+
 
 // ================= UI =================
 const $=id=>document.getElementById(id);
@@ -1045,9 +1261,20 @@ function buildUI(){
  const spMob=(job,n)=>{const c=s2w(viewW()/2,viewH()/2);for(let k=0;k<n;k++){const p=findSpot(c.x|0,c.y|0,8);if(p){const u=makeUnit(job,null,p.x,p.y,'m');units.push(u);}}};
  $('spZ').onclick=()=>spMob('zombie',3);$('spS').onclick=()=>spMob('skeleton',2);
  $('style').onchange=()=>{setStyle(+$('style').value);syncHash();};
- $('build').onclick=()=>generate($('mapType').value,$('seed').value.trim()||'lego');
- $('reroll').onclick=()=>{const s=Math.random().toString(36).slice(2,8);$('seed').value=s;generate($('mapType').value,s);};
- $('mapType').onchange=()=>generate($('mapType').value,$('seed').value.trim()||'lego');
+ $('build').onclick=()=>{if(onExpedition){toast('Return to camp first, or use Reroll for a new expedition map.');return;}if($('mapType').value!=='camp'&&MAPTYPE==='camp'){embark($('mapType').value);return;}if($('mapType').value==='camp'){if(!confirm('Start a new camp? Progress will be lost.'))return;resetProgress();generate('camp',$('seed').value.trim()||'lego');}else generate($('mapType').value,$('seed').value.trim()||'lego');};
+ $('reroll').onclick=()=>{const s=Math.random().toString(36).slice(2,8);$('seed').value=s;if(onExpedition){const type=MAPTYPE,party=units.filter(u=>u.team==='p'&&!u.dead).map(packUnit);generate(type,s,{embark:1,party});expT=0;toast('New '+type+' map.');return;}if(MAPTYPE==='camp'){if(!confirm('New camp seed? Progress will be lost.'))return;resetProgress();}generate(MAPTYPE,s);};
+ $('mapType').onchange=()=>{const t=$('mapType').value;if(t===MAPTYPE)return;if(t!=='forest'&&t!=='camp'&&!campSecure){$('mapType').value=MAPTYPE;toast('Secure the camp to unlock that expedition.');return;}
+  if(MAPTYPE==='camp'&&t!=='camp'){embark(t);return;}
+  if(onExpedition&&t==='camp'){returnToCamp();return;}
+  if(onExpedition&&t!==MAPTYPE){const party=units.filter(u=>u.team==='p'&&!u.dead);returnToCamp();embark(t,party);return;}
+  generate(t,$('seed').value.trim()||'lego');};
+ $('craftBtn').onclick=()=>{if(MAPTYPE!=='camp'){toast('Craft at camp.');return;}openPanel('craft');};
+ $('buildBtn').onclick=()=>{if(MAPTYPE!=='camp'){toast('Build at camp only.');return;}openPanel('buildp');};
+ $('craftClose').onclick=()=>$('craft').classList.remove('open');
+ $('buildClose').onclick=()=>{$('buildp').classList.remove('open');buildKind=null;};
+ $('embarkBtn').onclick=()=>{if(onExpedition)return;const t=$('mapType').value==='camp'?'forest':$('mapType').value;if(t==='camp'){toast('Pick Forest (or another unlocked expedition).');$('mapType').value='forest';}embark($('mapType').value==='camp'?'forest':$('mapType').value);};
+ $('returnBtn').onclick=()=>returnToCamp();
+ refreshCraft();refreshBuild();refreshQuest();refreshExpeditionUI();
  $('seed').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('build').click();$('seed').blur();}};
 }
 function setSel(list){for(const u of sel)u.sel=false;sel=list.filter(u=>!u.dead);for(const u of sel)u.sel=true;updateInfo();}
@@ -1055,12 +1282,12 @@ function refreshJobButtons(){for(const j of PJOBS){const e=$('c_'+j);if(e)e.text
 let lastInfo='',tileInfo=null;
 function updateInfo(){let h='';
  if(sel.length===1){const u=sel[0],J=JOBS[u.job];let carry='';if(u.load.n)carry=u.load.n+' '+u.load.t;for(const k in u.carry)if(u.carry[k])carry+=(carry?', ':'')+u.carry[k]+' '+k;
-  h='<h4>'+u.name+' &middot; '+TIERS[u.tier].n+' '+J.n+'</h4>Hearts: '+(u.hp/2)+' / '+(u.max/2)+'<br>Carrying: '+(carry||'nothing')+'<br>Doing: '+describe(u);}
+  h='<h4>'+u.name+' &middot; '+(u.tier?TIERS[u.tier].n+' ':'')+J.n+'</h4>Hearts: '+(u.hp/2)+' / '+(u.max/2)+(u.dura?('<br>Tool: '+u.dura+' uses'):'')+'<br>Carrying: '+(carry||'nothing')+'<br>Doing: '+describe(u);}
  else if(sel.length>1){const c={};for(const u of sel)c[u.job]=(c[u.job]||0)+1;h='<h4>'+sel.length+' selected</h4>'+Object.keys(c).map(k=>c[k]+' '+JOBS[k].n).join(', ')+'<br><span style="opacity:.7">Tap the map: each job works its own target near that spot.</span>';}
  else if(tileInfo!=null){const i=tileInfo,m=Mt[i];if(m){const mm=MAT[m];h='<h4>'+mm.n+'</h4>'+(mm.tool==='none'?'Unbreakable':('HP '+Math.ceil(Hp[i])+' / '+mm.hp+' &middot; '+TOOLNAME[mm.tool]+(mm.lvl>0?' ('+LVLNAME[mm.lvl]+'+)':'')))+(mm.drop&&mm.drop!=='loot'?'<br>Drops '+mm.drop[1]+' '+mm.drop[0]:mm.drop==='loot'?'<br>Drops random ores':'');}else h='<h4>'+GNAME[Gd[i]]+'</h4>'+(GWALK[Gd[i]]?'Walkable':'Blocked');}
  if(h!==lastInfo){$('info').innerHTML=h;lastInfo=h;}}
-function describe(u){const J=JOBS[u.job];if(J.gather){if(u.state==='deposit')return'walking to Master Chest';if(u.state==='wait')return'waiting for a Carrier';if(u.tgt>=0)return(u.moving?'heading to ':'breaking ')+MAT[Mt[u.tgt]].n;return'looking for work';}
- if(J.fight){if(u.tgtU)return'fighting a '+JOBS[u.tgtU.job].n;return'guarding';}if(u.state==='deposit')return'delivering to Master Chest';if(u.fetch)return'collecting from '+u.fetch.name;if(u.fetchLoot)return'picking up loot';return'waiting for full gatherers';}
+function describe(u){const J=JOBS[u.job];if(MAPTYPE==='camp'&&blueprints.length&&!J.fight)return'building';if(J.farm){if(u.state==='deposit')return'taking wheat to the chest';if(u.tgt>=0)return'harvesting wheat';return'tending the farm';}if(J.gather){if(MAPTYPE==='camp')return'idle at camp (no gathering here)';if(u.state==='deposit')return'walking to the drop-off chest';if(u.state==='wait')return'waiting for a Carrier';if(u.tgt>=0)return(u.moving?'heading to ':'chopping ')+(MAT[Mt[u.tgt]]?MAT[Mt[u.tgt]].n:'a tree');return'looking for trees';}
+ if(J.fight){if(u.tgtU)return'fighting a '+JOBS[u.tgtU.job].n;return'guarding';}if(u.state==='deposit')return'delivering to Master Chest';if(u.fetch)return'collecting from '+u.fetch.name;if(u.fetchLoot)return'picking up loot';return'waiting';}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('log').prepend(d);setTimeout(()=>d.style.opacity='0',4200);setTimeout(()=>d.remove(),5000);while($('log').children.length>4)$('log').lastChild.remove();}
 let hintT=0;function hint(t){const e=$('hint');e.textContent=t;e.style.opacity='1';clearTimeout(hintT);hintT=setTimeout(()=>e.style.opacity='0',1800);}
 
@@ -1071,10 +1298,10 @@ function command(w){const tx=clamp(w.x|0,0,W-1),ty=clamp(w.y|0,0,H-1);const R0=s
  let sk=0;for(const u of sel){u.slot=slotFor(sk++);u.wc={x:tx+.5,y:ty+.5};u.R=R0;u.bl.clear();release(u);u.tgtU=null;u.fetch=null;u.fetchLoot=null;if(u.state!=='deposit')u.state='idle';u.think=0;}
  pings.push({x:tx+.5,y:ty+.5,t:0});updateInfo();}
 function onTap(sx,sy,right,shift){const w=s2w(sx,sy);if(right){if(sel.length)command(w);return;}
+ if(buildKind&&MAPTYPE==='camp'&&!right){const tx=w.x|0,ty=w.y|0;if(placeBuild(buildKind,tx,ty)){if(buildKind!=='fence'&&buildKind!=='wall'){/* stay in mode for segments only */}else{}refreshBuild();}return;}
  const u=pickUnit(w,'p');if(u){if(shift){u.sel?setSel(sel.filter(s=>s!==u)):setSel(sel.concat([u]));}else setSel([u]);return;}
  if(sel.length){command(w);return;}
- const tx=w.x|0,ty=w.y|0;if(inb(tx,ty)){// tap on a tall block's face should pick it
-  tileInfo=IDX(tx,ty);updateInfo();}}
+ const tx=w.x|0,ty=w.y|0;if(inb(tx,ty)){tileInfo=IDX(tx,ty);updateInfo();}}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p={x:e.clientX*DPR,y:e.clientY*DPR,sx:e.clientX*DPR,sy:e.clientY*DPR,btn:e.button,moved:false,shift:e.shiftKey};ptrs.set(e.pointerId,p);
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z,w:s2w((a.x+b.x)/2,(a.y+b.y)/2)};gesture='pinch';boxSel=null;}
@@ -1104,15 +1331,24 @@ function frame(now){const rdt=Math.min(.1,(now-last)/1000);last=now;
  if(!paused){acc+=rdt*speed;let n=0;while(acc>=STEP&&n<16){update(STEP);acc-=STEP;n++;}if(n>=16)acc=0;}
  for(let k=pings.length-1;k>=0;k--){pings[k].t+=rdt;if(pings[k].t>.9)pings.splice(k,1);}
  flushCaches();render();
- uiT-=rdt;if(uiT<=0){uiT=.25;for(const r of RES){const e=$('r_'+r);if(e)e.textContent=resources[r];}updateInfo();}
+ uiT-=rdt;if(uiT<=0){uiT=.2;for(const r of RES){const e=$('r_'+r);if(e)e.textContent=resources[r];}updateInfo();if(onExpedition)refreshExpeditionUI();}
  requestAnimationFrame(frame);}
 
 // ================= BOOT =================
 function boot(){resize();buildHearts();buildUI();const q=new URLSearchParams(location.hash.slice(1));const type=GEN[q.get('map')]?q.get('map'):'camp';const seed=q.get('seed')||'lego';
  setStyle(STY[+q.get('style')]?+q.get('style'):4);$('style').value=style;defaultZoom();generate(type,seed);if(q.get('z'))cam.z=+q.get('z')*DPR;requestAnimationFrame(frame);}
 window.MC={generate,update:(sec)=>{const n=Math.round(sec/STEP);for(let k=0;k<n;k++)update(STEP);flushCaches();render();},get units(){return units;},cam,centerOn,resources,spawnSquad,setSel,command:(x,y)=>command({x,y}),render:()=>{flushCaches();render();},
- stats:()=>({units:units.length,mobs:units.filter(u=>u.team==='m').length,parts:parts.length,res:{...resources},chest,deploy:deploy.length}),breakAt:(x,y)=>{const i=IDX(x,y);const d=breakTile(i,null);return d;},hitAt:(x,y,p)=>hitBlock(IDX(x,y),p,null),
- matAt:(x,y)=>Mt[IDX(x,y)],setPaused:v=>{paused=v;},setStyle:n=>{setStyle(n);$('style').value=n;},setZoom:z=>{cam.z=z*DPR;clampCam();}};
+ stats:()=>({units:units.length,mobs:units.filter(u=>u.team==='m').length,parts:parts.length,res:{...resources},chest,deploy:deploy.length,map:MAPTYPE,onExpedition,trips,woodBrought,houses,farms,wallCount,hasWorkbench,campSecure,assignedJobs,toolStock:{...toolStock},style,blueprints:blueprints.length,gatherLocked:MAPTYPE==='camp'}),
+ breakAt:(x,y)=>{const i=IDX(x,y);const d=breakTile(i,null);return d;},hitAt:(x,y,p)=>hitBlock(IDX(x,y),p,null),
+ matAt:(x,y)=>Mt[IDX(x,y)],setPaused:v=>{paused=v;},setStyle:n=>{setStyle(n);$('style').value=n;},setZoom:z=>{cam.z=z*DPR;clampCam();},
+ embark,returnToCamp,craft:craftItem,assign:assignTool,placeBuild,foundCamp,growWheat,canPlace,canBreak,
+ minDist:minUnitDist,resetProgress,
+ setRes:(o)=>{for(const k in o)resources[k]=o[k];},
+ findFree:(w,h,near)=>{near=near||chest;for(let r=2;r<22;r++)for(let k=0;k<r*8;k++){const a=k/(r*8)*6.283,x=Math.round(near.x+Math.cos(a)*r),y=Math.round(near.y+Math.sin(a)*r);if(canPlace(w===3&&h===3?'house':w===5?'farm':'fence',x,y)||(w===1&&h===1&&canPlace('workbench',x,y))){if(w===5&&canPlace('farm',x,y))return{x,y};if(w===3&&canPlace('house',x,y))return{x,y};if(w===1&&canPlace('workbench',x,y))return{x,y};}}return null;},
+ trees:()=>{const a=[];for(let i=0;i<N;i++)if(Mt[i]===M.LOG||Mt[i]===M.MSTEM)a.push({x:i%W,y:(i/W)|0,hp:Hp[i],m:Mt[i]});return a;},
+ spotFor:(kind)=>{for(let r=3;r<26;r++)for(let k=0;k<r*8;k++){const a=k/(r*8)*6.283,x=Math.round(chest.x+Math.cos(a)*r),y=Math.round(chest.y+Math.sin(a)*r);if(canPlace(kind,x,y))return{x,y};}return null;},
+ ores:()=>{const a=[];for(let i=0;i<N;i++){const m=Mt[i];if(m===M.COAL||m===M.IRON||m===M.GOLD||m===M.DIAMOND||m===M.COPPER||m===M.REDSTONE||m===M.LAPIS||m===M.EMERALD)a.push({x:i%W,y:(i/W)|0,m});}return a;}
+};
 boot();
 })();
 
