@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Micro Craft v0.5</title>
+<title>Micro Craft v0.6</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#dce5ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #cv{position:fixed;inset:0;width:100vw;height:100vh;touch-action:none;display:block}
@@ -92,7 +92,7 @@ input{cursor:text;font-weight:700}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="top" class="hud">
- <div class="brand">Micro Craft <small>v0.5</small></div>
+ <div class="brand">Micro Craft <small>v0.6</small></div>
  <div id="clock"><i></i><span id="clockT">Day 1</span><span class="bar"><b id="clockB"></b></span></div>
  <span class="grow"></span>
  <button class="btn" id="menuBtn">Menu</button>
@@ -236,8 +236,8 @@ const PRIO={
  lumberjack:{[M.LOOT]:100,[M.LOG]:80,[M.MSTEM]:50,[M.GATE]:35,[M.BOOKSHELF]:30},
  villager:{[M.LOG]:80,[M.MSTEM]:40}
 };
-const RES=['wood','stone','bread','fish','meat','milk','wheat','coal','iron','gold','diamond','copper','redstone','lapis','emerald','leather','wool','feather'];
-const RESCOL={wood:'#B07A45',stone:'#9EA3A8',coal:'#2B2B2B',iron:'#E0B48A',gold:'#FFC92E',diamond:'#3FE3EA',copper:'#E2804A',redstone:'#E52626',lapis:'#2F54C9',emerald:'#2EE06B',wheat:'#E9C24A',bread:'#D9A441',fish:'#5FA8D3',meat:'#C8473C',milk:'#F4F1E8',leather:'#9A5B2E',wool:'#EDEDED',feather:'#F7F3E3'};
+const RES=['wood','stone','bread','fish','meat','milk','wheat','coal','iron','gold','diamond','copper','redstone','lapis','emerald','leather','wool','feather','ale'];
+const RESCOL={wood:'#B07A45',stone:'#9EA3A8',coal:'#2B2B2B',iron:'#E0B48A',gold:'#FFC92E',diamond:'#3FE3EA',copper:'#E2804A',redstone:'#E52626',lapis:'#2F54C9',emerald:'#2EE06B',wheat:'#E9C24A',bread:'#D9A441',fish:'#5FA8D3',meat:'#C8473C',milk:'#F4F1E8',leather:'#9A5B2E',wool:'#EDEDED',feather:'#F7F3E3',ale:'#E0A030'};
 const NAMES=['Alex','Steve','Bea','Pip','Juno','Milo','Nova','Ivy','Otis','Rex','Kai','Luna','Bo','Tess','Finn','Mae','Ash','Rue','Gus','Zia','Tom','Lia','Hob','Wren','Ari','Cole','Dot','Elm','Fay','Hal','Ida','Jax','Kit','Lou','Ned','Oz','Pia','Quin','Remy','Sol','Teo','Uma','Vin','Wyn','Yara','Zed'];
 
 // ================= WORLD STATE =================
@@ -882,7 +882,7 @@ function field(key){let f=fields.get(key);if(f&&f.v===navVer){f.u=tick;return f.
  return d;}
 const tileOf=(o)=>clamp(o.x|0,0,W-1)+clamp(o.y|0,0,H-1)*W;
 function canStep(u,i){if(!walk(i))return false;if(u.team==='m'&&St[i]){const s=SMAP.get(St[i]);if(s&&s.built&&s.kind==='gate')return false;}return true;}
-function moveToward(u,tx,ty,dt){const dx=tx-u.x,dy=ty-u.y,dd=Math.hypot(dx,dy);if(dd<1e-4)return;const sp=JOBS[u.job].spd*dt*(u.food!=null&&u.food<=0?.6:1);const k=Math.min(1,sp/dd);
+function moveToward(u,tx,ty,dt){const dx=tx-u.x,dy=ty-u.y,dd=Math.hypot(dx,dy);if(dd<1e-4)return;const sp=JOBS[u.job].spd*dt*(u.food!=null&&u.food<=0?.6:1)*v6Spd(u);const k=Math.min(1,sp/dd);
  const nx=u.x+dx*k,ny=u.y+dy*k;if(canStep(u,clamp(nx|0,0,W-1)+(u.y|0)*W))u.x=nx;if(canStep(u,(u.x|0)+clamp(ny|0,0,H-1)*W))u.y=ny;
  u.angT=Math.atan2(dy,dx);if(Math.abs(dx)>.04)u.face=dx<0?-1:1;u.up=dy<-Math.abs(dx)*1.2;u.moving=true;u.walk+=dt;}
 function follow(u,key,dt){const d=field(key);const tx=u.x|0,ty=u.y|0,i=tx+ty*W;const cur=d[i];
@@ -904,7 +904,7 @@ let defaultR=10;
 function canBreak(u,m){if(MAPTYPE==='camp')return false;const mm=MAT[m];if(!mm||mm.tool==='none')return false;
  if(u.job==='villager'||JOBS[u.job].hand)return m===M.LOG||m===M.MSTEM;
  const tool=u.job==='miner'?'pick':u.job==='lumberjack'?'axe':null;if(!tool)return false;if(mm.tool!=='any'&&mm.tool!==tool)return false;return TIERS[u.tier||'wood'].lvl>=mm.lvl;}
-function workOf(u){if(!u.tier||u.job==='villager'||JOBS[u.job].hand)return 6;return TIERS[u.tier].work*(u.ench?1.5:1);}
+function workOf(u){return workOf0(u)*v6Work(u);}function workOf0(u){if(!u.tier||u.job==='villager'||JOBS[u.job].hand)return 6;return TIERS[u.tier].work*(u.ench?1.5:1);}
 const DURAW={wood:40,stone:90,iron:180,gold:30,diamond:450};
 function wearTool(u){if(!u.tier||u.job==='villager')return;u.dura=(u.dura==null?DURAW[u.tier]:u.dura)-1;if(u.dura<=0){toast((u.name||'A unit')+"'s "+TIERS[u.tier].n+' '+(TOOLN[u.job]||'tool')+' broke. A new wooden one was made.');u.tier='wood';u.dura=DURAW.wood;}}
 function becomeVillager(u){u.job='villager';u.tier=null;u.dura=0;u.max=JOBS.villager.hp*2;if(u.hp>u.max)u.hp=u.max;refreshJobButtons();refreshQuest();}
@@ -939,11 +939,11 @@ function explode(x,y){spawnBits(x+.5,y+.5,.5,['#FF8A1F','#FFD21F','#444','#fff']
 function hitBlock(i,power,u){const m=Mt[i];if(!m)return;Hp[i]-=power;damaged.add(i);const x=i%W,y=(i/W)|0;spawnBits(x+.5,y+.6,Tp[i]*LV*.7,[MAT[m].top,MAT[m].side],2,1);
  if(Hp[i]<=0){const drop=breakTile(i,u);if(drop&&u){giveLoad(u,drop[0],drop[1],x,y);}}}
 function giveLoad(u,t,n,x,y){if(!u.load.t||u.load.t===t){const a=Math.min(n,5-u.load.n);if(a>0){u.load.t=t;u.load.n+=a;n-=a;addFloat(u.x,u.y-1,'+'+a+' '+t,RESCOL[t]);}}if(n>0)loots.push({x:x+.5,y:y+.5,t,n,b:0});}
-function deposit(u){let txt=[];if(u.load&&u.load.n){resources[u.load.t]+=u.load.n;txt.push('+'+u.load.n+' '+u.load.t);u.load={t:null,n:0};}
+function deposit(u){v6DepositXp(u);let txt=[];if(u.load&&u.load.n){resources[u.load.t]+=u.load.n;txt.push('+'+u.load.n+' '+u.load.t);u.load={t:null,n:0};}
  for(const k in u.carry){if(u.carry[k]>0){resources[k]+=u.carry[k];txt.push('+'+u.carry[k]+' '+k);}}u.carry={};if(txt.length){addFloat(chest.x+.5,chest.y-.6,txt.join(' '),'#FFE14D');spawnBits(chest.x+.5,chest.y+.5,.6,['#FFD21F','#C48A3E'],5,1);}}
 function hurt(v,dmg,src){if(v.dead||v.hid||v.stk)return;if(v.job==='knight'&&Math.random()<.3){spawnBits(v.x,v.y,.5,['#fff','#ddd'],3,1);addFloat(v.x,v.y-1,'block','#cfe8ff');return;}
  v.hp-=dmg;v.flash=.15;if(src&&!v.tgtU&&v.team!==src.team)v.tgtU=src;if(v.hp<=0)kill(v,src);}
-function kill(v,src){v.dead=true;release(v);onKill(v);const J=JOBS[v.job];spawnBits(v.x,v.y,.4,[J.shirt,J.pants,J.skin||'#E8B88A'],16,2);
+function kill(v,src){v.dead=true;v6OnKill(v,src);release(v);onKill(v);const J=JOBS[v.job];spawnBits(v.x,v.y,.4,[J.shirt,J.pants,J.skin||'#E8B88A'],16,2);
  if(v.team==='p'){let lost=v.load.n?(v.load.n+' '+v.load.t):'';for(const k in v.carry)if(v.carry[k])lost+=(lost?', ':'')+v.carry[k]+' '+k;toast(v.name+' the '+J.n+' fell'+(lost?' (lost '+lost+')':'')+'. Permadeath.');}
  for(const u of units){if(u.tgtU===v)u.tgtU=null;if(u.fetch===v)u.fetch=null;}sel=sel.filter(s=>s!==v);}
 function shoot(u,e,dmg){const dx=e.x-u.x,dy=(e.y-.35)-(u.y-.35),dd=Math.hypot(dx,dy)||1;arrows.push({x:u.x,y:u.y-.35,vx:dx/dd*11,vy:dy/dd*11,team:u.team,dmg,l:1.2});u.swing=1;}
@@ -1113,6 +1113,8 @@ function drawStation(c,sub,X,Y,s){const lw=Math.max(1.5,s*.05),m=s*.06,iw=s-2*m;
  const job=STATIONS[sub]&&STATIONS[sub].job;if(job&&job!=='villager')jobBadge(c,job,X,Y,s);}
 function drawStruct(c,S,X,Y,s){const k=S.kind,lw=Math.max(1.5,s*.05),cx=X+s/2,cy=Y+s/2;
  switch(k){
+ case 'tavern':return v6DrawTavern(c,S,X,Y,s);
+ case 'brewery':return v6DrawBrewery(c,S,X,Y,s);
  case 'house':return drawHouse(c,S,X,Y,s);
  case 'wall':return drawWall(c,S,X,Y,s);
  case 'gate':return drawGate(c,S,X,Y,s);
@@ -1164,7 +1166,7 @@ function placeLine(id,x0,y0,x1,y1){const it=menuItem(id);let n=0;for(const[x,y]o
  if(n){const sp=specOfItem(it);log(n+'× '+sp.n+' blueprint'+(n>1?'s':'')+' queued ('+costTxt(Object.fromEntries(Object.entries(sp.cost).map(([k,v])=>[k,v*n])))+').');}return n;}
 function removeS(s){structs=structs.filter(o=>o!==s);SMAP.delete(s.id);for(let yy=s.y;yy<s.y+s.h;yy++)for(let xx=s.x;xx<s.x+s.w;xx++){const i=IDX(xx,yy);if(St[i]===s.id){St[i]=0;if(Mt[i]===M.STRUCT){Mt[i]=0;Tp[i]=0;}}markTile(xx,yy);}navVer++;}
 function cancelS(s){if(!s.pend)return;for(const k in s.pend.del)resources[k]=(resources[k]||0)+s.pend.del[k];if(s.built){s.pend=null;log('Upgrade cancelled, materials returned.');}else{removeS(s);log('Blueprint cancelled, materials returned.');}tileInfo=null;selS=null;refreshQuest();}
-function finishS(s){const p=s.pend;s.pend=null;const sp0=sSpec(s.kind,p.up?p.tier:s.tier,s.sub);
+function finishS(s){const p=s.pend;for(const v of units)if(v.bjob===s.id&&!v.dead)v6Xp(v,5);s.pend=null;const sp0=sSpec(s.kind,p.up?p.tier:s.tier,s.sub);
  if(p.up){s.tier=p.tier;s.max=sp0.hp;s.hp=s.max;for(let yy=s.y;yy<s.y+s.h;yy++)for(let xx=s.x;xx<s.x+s.w;xx++)markTile(xx,yy);log(sp0.n+' upgrade finished.');refreshQuest();return;}
  s.built=true;s.max=sp0.hp;s.hp=s.max;
  if(s.kind==='road'){const i=IDX(s.x,s.y);Gd[i]=ROADT[s.tier].g;Rd[i]=s.tier;Dc[i]=0;Rs[i]=1;removeS(s);return;}
@@ -1302,6 +1304,7 @@ function growthTick(){if(MAPTYPE!=='camp'||raid.state!=='none'||isNight())return
  log(u.name+' arrived and moved into a free bed. Population '+(pop+1)+'.');refreshJobButtons();}
 const ri2=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function campUnitAI(u,dt){const J=JOBS[u.job],fighter=!!J.fight,cleric=u.job==='cleric',raiding=raid.state!=='none';u.doing='';
+ if(u.breakT>0&&!u.hid){if(v6BreakAI(u,dt))return;}
  if(u.hid){const stay=(raiding&&!fighter&&!cleric)||(isNight()&&!raiding);if(stay){u.moving=false;return;}exitHouse(u);}
  if(raiding&&!fighter&&!cleric){u.sleepOut=false;hideAI(u,dt);return;}
  if(raid.state==='active'&&fighter){u.sleepOut=false;fighterAI(u,dt);u.doing=u.tgtU?'fighting a '+JOBS[u.tgtU.job].n:'defending the camp';return;}
@@ -1309,6 +1312,7 @@ function campUnitAI(u,dt){const J=JOBS[u.job],fighter=!!J.fight,cleric=u.job==='
  if(isNight()){if(u.house&&SMAP.get(u.house)){u.sleepOut=false;hideAI(u,dt);}else{goHome(u,dt);u.sleepOut=!u.moving;u.doing='sleeping by the chest (no bed)';}return;}
  u.sleepOut=false;
  if(u.food<35&&!(u.eatCd>0)&&!u.bc){if(eatAI(u,dt))return;}
+ if(v6Social(u,dt))return;
  if(u.order){u.order.t-=dt;if(u.order.t<=0||dist(u,u.order)<.8){u.order=null;}else{u.doing='following your order';if(follow(u,'t'+tileOf(u.order),dt)<0)u.order=null;return;}}
  if(u.load.n>0&&!J.prod&&u.job!=='carrier'){u.state='deposit';}
  if(u.state==='deposit'&&!J.prod&&u.job!=='carrier'){depositAI(u,dt);return;}
@@ -1328,9 +1332,9 @@ function campUnitAI(u,dt){const J=JOBS[u.job],fighter=!!J.fight,cleric=u.job==='
 const SIDEN=['west','east','north','south'];
 function scheduleRaid(d){raid.next=campClock+d;}
 function startWarn(t){if(MAPTYPE!=='camp'||raid.state!=='none')return false;raid.state='warn';raid.t=t==null?25:t;raid.side=Math.floor(Math.random()*4);log('Raid from the '+SIDEN[raid.side]+' in '+Math.ceil(raid.t)+'s! Civilians run home and the gates shut.');allDirty=true;return true;}
-function spawnRaid(){raid.state='active';const pop=pUnits().length;const n=Math.min(14,1+Math.floor(pop/6)+raid.n);raid.at=0;let made=0;
+function spawnRaid(){raid.state='active';const pop=pUnits().length;const n=Math.min(16,1+Math.floor(pop/6)+raid.n+v6Threat());raid.at=0;let made=0;
  for(let k=0;k<400&&made<n;k++){const side=raid.side;const x=side===0?ri2(1,4):side===1?ri2(W-5,W-2):ri2(4,W-5),y=side===2?ri2(1,4):side===3?ri2(H-5,H-2):ri2(4,H-5);const i=IDX(x,y);if(!walk(i)||occupied(x+.5,y+.5))continue;
-  const u=makeUnit(made%3===2?'skeleton':'zombie',null,x+.5,y+.5,'m');u.raider=true;u.home={x:chest.x+.5,y:chest.y+.5};units.push(u);made++;}
+  const u=makeUnit(v6Mob(made),null,x+.5,y+.5,'m');u.raider=true;u.home={x:chest.x+.5,y:chest.y+.5};units.push(u);made++;}
  raid.n++;stats5.raids++;log('The raid is here: '+made+' mobs from the '+SIDEN[raid.side]+'!');}
 function endRaid(){raid.state='none';scheduleRaid(240);allDirty=true;log('Raid repelled! Everyone comes back out. Builders repair the damage.');}
 function raidTick(dt){if(raid.state==='none'){if(campSecure&&raid.next>0&&campClock>=raid.next)startWarn(25);}
@@ -1344,13 +1348,13 @@ function raiderMove(u,dt){const ox=u.x,oy=u.y;let st=follow(u,'b'+chest.i,dt);if
   if(tgt){u.moving=false;u.angT=Math.atan2(tgt.y+.5-u.y,tgt.x+.5-u.x);if(u.cd<=0){u.cd=1;u.swing=1;tgt.hp-=JOBS[u.job].dmg*4;spawnBits(tgt.x+.5,tgt.y+.5,.5,['#8B5A2B','#9EA3A8'],4,1.2);if(tgt.hp<=0)destroyS(tgt);}}}}
 
 // ================= V0.5 AI CORE (replaces v0.4 fighterAI/update) =================
-function fighterAI(u,dt){const J=JOBS[u.job];const camp=MAPTYPE==='camp';
+function fighterAI(u,dt){const J=JOBS[u.job];const camp=MAPTYPE==='camp';if(u.job==='creeper'&&v6Creeper(u,dt))return;
  if(u.think<=0){u.think=.3+Math.random()*.2;
   if(J.mob){let best=null,bd=u.tgtU&&!u.tgtU.dead?9:7;for(const m of units){if(m.dead||m.team===u.team||m.hid||m.stk)continue;const ds=dist(u,m);if(ds<bd){bd=ds;best=m;}}u.tgtU=best;}
   else if(camp&&raid.state==='active'){let best=null,bd=80;for(const m of units){if(m.dead||m.team===u.team)continue;const ds=dist(u,m);if(ds<bd){bd=ds;best=m;}}u.tgtU=best;}
   else{const e=u.tgtU&&!u.tgtU.dead&&dist(u,u.tgtU)<(u.R||10)+6?u.tgtU:null;u.tgtU=nearestEnemy(u,camp?8:(u.R||10)+2)||e;}}
  const e=u.tgtU;
- if(e&&!e.dead&&!e.hid&&!e.stk){const d=dist(u,e);const dmg=J.mob?J.dmg:TIERS[u.tier||'wood'].dmg+(u.ench?1:0)+((u.job==='knight'||u.job==='archer')?1:0);
+ if(e&&!e.dead&&!e.hid&&!e.stk){const d=dist(u,e);const dmg=J.mob?J.dmg:TIERS[u.tier||'wood'].dmg+(u.ench?1:0)+((u.job==='knight'||u.job==='archer')?1:0)+v6Dmg(u);
   if(J.fight==='ranged'){if(d<=J.range&&los(u,e)){u.moving=false;u.face=e.x<u.x?-1:1;u.angT=Math.atan2(e.y-u.y,e.x-u.x);if(u.cd<=0){shoot(u,e,dmg);u.cd=J.mob?1.7:1.2;}return;}}
   else if(d<=.8){u.moving=false;u.face=e.x<u.x?-1:1;u.angT=Math.atan2(e.y-u.y,e.x-u.x);if(u.cd<=0){hurt(e,dmg,u);u.cd=J.mob?1:.8;u.swing=1;spawnBits(e.x,e.y,.4,['#fff'],2,1);}return;}
   if(d<1.6&&los(u,e))moveToward(u,e.x,e.y,dt);else if(follow(u,'t'+tileOf(e),dt)<0){if(u.raider)raiderMove(u,dt);else u.tgtU=null;}return;}
@@ -1374,14 +1378,14 @@ function update(dt){tick++;simTime+=dt;
  if(onExpedition){expT+=dt;if(expT>=expLimit){returnToCamp();return;}}
  dayT+=dt;if(dayT>=CYC){dayT-=CYC;dayN++;}
  const camp=MAPTYPE==='camp';
- if(camp){campClock+=dt;wheatAcc+=dt;if(wheatAcc>=12){wheatAcc-=12;growWheat(1);}
+ if(camp){campClock+=dt;wheatAcc+=dt;if(wheatAcc>=12/v6Grow()){wheatAcc=0;growWheat(1);}
   slowAcc+=dt;if(slowAcc>=1){slowAcc-=1;stationTick();}
   growAcc+=dt;if(growAcc>=20){growAcc-=20;growthTick();}
-  raidTick(dt);const nn=isNight();if(nn!==lastNight){lastNight=nn;log(nn?'Night falls. Everyone heads to bed.':'Morning. Day '+dayN+' begins.');}}
+  v6Tick(dt);raidTick(dt);const nn=isNight();if(nn!==lastNight){lastNight=nn;log(nn?'Night falls. Everyone heads to bed.':'Morning. Day '+dayN+' begins.');}}
  else partyTick(dt);
  for(const u of units){if(u.dead)continue;u.cd-=dt;u.think-=dt;u.flash-=dt;if(u.swing>0)u.swing=Math.max(0,u.swing-dt*3.5);u.moving=false;
   if(u.stk)continue;
-  if(u.team==='p'&&camp){if(u.food==null)u.food=100;u.food=Math.max(0,u.food-dt*(u.hid?.18:.5));if(u.eatCd>0)u.eatCd-=dt;campUnitAI(u,dt);}
+  if(u.team==='p'&&camp){if(u.food==null)u.food=100;u.food=Math.max(0,u.food-dt*(u.hid?.18:.5)*v6Hunger(u));if(u.eatCd>0)u.eatCd-=dt;campUnitAI(u,dt);}
   else if(u.team==='p')expUnitAI(u,dt);
   else fighterAI(u,dt);}
  for(const u of units){let d=u.angT-u.ang;d=Math.atan2(Math.sin(d),Math.cos(d));u.ang+=d*Math.min(1,dt*14);}
@@ -1446,9 +1450,9 @@ const QUEST=[
  {id:'farm',t:'Plant 4 farm plots',ok:()=>cnt('farm')>=4},
  {id:'walls',t:'Build 8 walls, fences or gates',ok:()=>cnt('wall')+cnt('gate')>=8},
  {id:'found',t:'Secure the camp',ok:()=>campSecure}];
-function resetProgress(){onExpedition=false;expT=0;campSnap=null;trips=0;woodBrought=0;campSecure=false;assignedJobs=0;wheatAcc=0;slowAcc=0;growAcc=0;Wh.fill(0);for(const k of Object.keys(resources))resources[k]=0;
+function resetProgress(){v6Reset();onExpedition=false;expT=0;campSnap=null;trips=0;woodBrought=0;campSecure=false;assignedJobs=0;wheatAcc=0;slowAcc=0;growAcc=0;Wh.fill(0);for(const k of Object.keys(resources))resources[k]=0;
  structs=[];SMAP.clear();SID=1;St.fill(0);Rd.fill(0);dayT=20;dayN=1;campClock=0;lastNight=false;raid={state:'none',t:0,next:0,n:0,side:0};buildSel=null;ghost=null;parties=[];stats5={eaten:0,arrived:0,raids:0};}
-function packUnit(u){return{id:u.id,job:u.job,tier:u.tier,dura:u.dura,hp:u.hp,max:u.max,name:u.name,dead:!!u.dead,food:u.food,house:u.house,ench:!!u.ench,st:u.st||0};}
+function packUnit(u){const o={id:u.id,job:u.job,tier:u.tier,dura:u.dura,hp:u.hp,max:u.max,name:u.name,dead:!!u.dead,food:u.food,house:u.house,ench:!!u.ench,st:u.st||0};v6Pack(u,o);return o;}
 function snapshotCamp(){return{Gd:Gd.slice(),Mt:Mt.slice(),Tp:Tp.slice(),Bs:Bs.slice(),Vr:Vr.slice(),Dc:Dc.slice(),Rs:Rs.slice(),Hp:Float32Array.from(Hp),GN:Float32Array.from(GN),Wh:Wh.slice(),St:St.slice(),Rd:Rd.slice(),chest:{...chest},resources:{...resources},units:units.filter(u=>u.team==='p').map(packUnit),critters:critters.map(a=>({...a})),
  structs:JSON.parse(JSON.stringify(structs)),SID,seed:SEEDSTR,campSecure,assignedJobs,trips,woodBrought,campClock,raid:{...raid},loots:loots.map(l=>({...l}))};}
 function applySnapWorld(sn){Gd.set(sn.Gd);Mt.set(sn.Mt);Tp.set(sn.Tp);Bs.set(sn.Bs);Vr.set(sn.Vr);Dc.set(sn.Dc);Rs.set(sn.Rs);Hp.set(sn.Hp);GN.set(sn.GN);Wh.set(sn.Wh);St.set(sn.St);Rd.set(sn.Rd);chest={...sn.chest};
@@ -1484,7 +1488,7 @@ function refreshExpeditionUI(){const ret=$('returnBtn'),emb=$('embarkBtn'),sp=$(
  if(ret)ret.style.display=onExpedition?'':'none';if(emb)emb.style.display=onExpedition?'none':'';if(sp)sp.style.display=onExpedition?'':'none';if(bb)bb.style.display=onExpedition?'none':'';if(jb)jb.style.display=onExpedition?'none':'';refreshBanner();}
 function refreshBanner(){const b=$('banner');if(!b)return;let h='';if(onExpedition)h+='<div>'+MAPTYPE[0].toUpperCase()+MAPTYPE.slice(1)+' · return in '+fmtTime(expLimit-expT)+'</div>';
  if(MAPTYPE==='camp'){if(raid.state==='warn')h+='<div class="raid">Raid from the '+SIDEN[raid.side]+' in '+Math.ceil(raid.t)+'s</div>';else if(raid.state==='active')h+='<div class="raid">Raid! '+units.filter(u=>u.team==='m'&&!u.dead).length+' mobs left</div>';else if(campSecure&&raid.next>0&&raid.next-campClock<60)h+='<div>Next raid in ~'+Math.ceil(raid.next-campClock)+'s</div>';}
- if(b.innerHTML!==h)b.innerHTML=h;}
+ h+=v6Banner();if(b.innerHTML!==h)b.innerHTML=h;}
 function foundCamp(){if(campSecure)return true;if(!QUEST.every(q=>q.id==='found'||q.ok())){toast('Finish the starting checklist first.');return false;}
  campSecure=true;scheduleRaid(150);refreshQuest();log('Camp secured! Mine, Village, Castle and Snowy expeditions are open. Raids will start coming.');return true;}
 let questOpen=false;
@@ -1505,7 +1509,7 @@ function generate(type,seedStr,opts){opts=opts||{};
   const byId={};for(const p of (opts.restore.units||[]))byId[p.id]=p;for(const p of (opts.party||[]))byId[p.id]=p;for(const id of (opts.deadIds||[])){if(byId[id])byId[id].dead=true;}
   UID=1;
   for(const p of Object.values(byId)){if(p.dead)continue;const sp=findSpot(chest.x,chest.y,16)||{x:chest.x+.5,y:chest.y+1.5};
-   const u=makeUnit(p.job,p.tier,sp.x,sp.y,'p');u.name=p.name;u.hp=p.hp;u.max=p.max;u.dura=p.dura;u.id=p.id;u.food=p.food==null?80:p.food;u.house=p.house||0;u.ench=!!p.ench;u.st=p.st||0;u.home={x:chest.x+.5,y:chest.y+.5};u.wc={x:chest.x+.5,y:chest.y+.5};u.R=defaultR;units.push(u);UID=Math.max(UID,p.id+1);}
+   const u=makeUnit(p.job,p.tier,sp.x,sp.y,'p');u.name=p.name;u.hp=p.hp;u.max=p.max;u.dura=p.dura;u.id=p.id;u.food=p.food==null?80:p.food;u.house=p.house||0;u.ench=!!p.ench;u.st=p.st||0;v6Unpack(u,p);u.home={x:chest.x+.5,y:chest.y+.5};u.wc={x:chest.x+.5,y:chest.y+.5};u.R=defaultR;units.push(u);UID=Math.max(UID,p.id+1);}
   for(const s of structs)if(s.kind==='station'&&s.worker&&!units.some(u=>u.id===s.worker))s.worker=0;
   if(opts.haul){for(const k in resources)resources[k]=(opts.restore.resources[k]||0)+(opts.haul[k]||0);}else{for(const k of Object.keys(resources))resources[k]=opts.restore.resources[k]||0;}
   assignSlots();assignBeds();defaultR=16;
@@ -1524,7 +1528,7 @@ function generate(type,seedStr,opts){opts=opts||{};
  const okCells=[];for(let i=0;i<N;i++){if(!reach[i]||!walk(i))continue;const x=i%W,y=(i/W)|0;if(Math.hypot(x-chest.x,y-chest.y)<19)continue;const a=spec.mobArea;if(a&&(x<a.x0||x>a.x1||y<a.y0||y>a.y1)&&R()<.7)continue;okCells.push(i);}
  const mobList=(opts.embark&&!campSecure)?[]:spec.mobs;
  for(const[job,n]of mobList){for(let k=0;k<n&&okCells.length;k++){const i=okCells.splice(Math.floor(R()*okCells.length),1)[0];const u=makeUnit(job,null,(i%W)+.5,((i/W)|0)+.5,'m');units.push(u);}}
- if(opts.embark&&opts.party){const list=[];for(const p of opts.party){const sp=findSpot(chest.x,chest.y+(deployRect?-1:0),16);if(!sp)break;const u=makeUnit(p.job,p.tier,sp.x,sp.y,'p');u.name=p.name;u.hp=p.hp;u.max=p.max;u.dura=p.dura;u.id=p.id;u.food=p.food;u.house=p.house;u.ench=p.ench;u.st=p.st;u.home={x:chest.x+.5,y:chest.y+.5};u.wc={x:chest.x+.5,y:chest.y+.5};u.R=defaultR;units.push(u);list.push(u);UID=Math.max(UID,p.id+1);}assignSlots();
+ if(opts.embark&&opts.party){const list=[];for(const p of opts.party){const sp=findSpot(chest.x,chest.y+(deployRect?-1:0),16);if(!sp)break;const u=makeUnit(p.job,p.tier,sp.x,sp.y,'p');u.name=p.name;u.hp=p.hp;u.max=p.max;u.dura=p.dura;u.id=p.id;u.food=p.food;u.house=p.house;u.ench=p.ench;u.st=p.st;v6Unpack(u,p);u.home={x:chest.x+.5,y:chest.y+.5};u.wc={x:chest.x+.5,y:chest.y+.5};u.R=defaultR;units.push(u);list.push(u);UID=Math.max(UID,p.id+1);}assignSlots();
   spawnWild(type==='mine'?3:6);const pp=makeParty(list,'work',chest.x+.5,chest.y-1.5);for(const u of list){u.wc={x:chest.x+.5,y:chest.y+.5};u.R=defaultR;}}
  else{for(const[job,tier,n]of spec.squad)spawnSquad(job,tier,n,chest.x,chest.y+(deployRect?-1:0));}
  if(fresh){resources.bread=24;resources.stone=8;for(const u of units)u.food=55+Math.random()*45;}
@@ -1595,6 +1599,7 @@ function render(){
  for(const p of potions){const sx=p.x*z+ox,sy=p.y*z+oy;dot(ctx,sx,sy,z*.11,DARK);dot(ctx,sx,sy,z*.09,'#F27AB0');dot(ctx,sx-z*.03,sy-z*.03,z*.03,'#fff');}
  for(const p of parts){const sx=p.x*z+ox,sy=p.y*z+oy,s=p.s*z*(1+p.z*.15);ctx.globalAlpha=Math.min(1,p.l/.5);ctx.fillStyle='rgba(18,26,38,.25)';ctx.fillRect(sx-s/2+s*.4,sy-s/2+s*.4,s,s);ctx.fillStyle=p.c;ctx.fillRect(sx-s/2,sy-s/2,s,s);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(sx-s/2,sy-s/2,s,s*.3);}
  ctx.globalAlpha=1;
+ v6DrawSeason(ctx,vw,vh,z);
  // night + lights
  const na=nightAmt();if(na>0){ctx.fillStyle='rgba(14,22,58,'+(.45*na)+')';ctx.fillRect(0,0,vw,vh);ctx.save();ctx.globalCompositeOperation='lighter';
   const glow=(x,y,r,a)=>{const sx=x*z+ox,sy=y*z+oy;if(sx<-r*z||sy<-r*z||sx>vw+r*z||sy>vh+r*z)return;const g=ctx.createRadialGradient(sx,sy,0,sx,sy,r*z);g.addColorStop(0,'rgba(255,190,90,'+(a*na)+')');g.addColorStop(1,'rgba(255,190,90,0)');ctx.fillStyle=g;ctx.fillRect(sx-r*z,sy-r*z,r*z*2,r*z*2);};
@@ -1604,6 +1609,7 @@ function render(){
  ctx.textAlign='center';ctx.font='900 '+Math.round(Math.max(10*DPR,z*.3))+'px system-ui,sans-serif';
  for(const u of units){if(!u.sleepOut||u.hid||u.stk)continue;const sx=u.x*z+ox,sy=u.y*z+oy;const t=(simTime*.8+u.id*.3)%1;ctx.globalAlpha=1-t;ctx.fillStyle='#E8EEFF';ctx.fillText('z',sx+z*.2,sy-z*(.4+t*.5));ctx.globalAlpha=1;}
  for(const s of structs){if(s.kind!=='house'||!s.built)continue;if(!units.some(u=>u.hid&&u.house===s.id))continue;const sx=(s.x+2.2)*z+ox,sy=(s.y+.6)*z+oy;for(let k=0;k<3;k++){const t=((simTime*.5+k/3)%1);ctx.fillStyle='rgba(225,228,235,'+(0.6*(1-t))+')';ctx.beginPath();ctx.arc(sx+t*z*.4,sy-t*z*.9,z*(.1+t*.14),0,6.2832);ctx.fill();}}
+ v6DrawUnits(ctx,z,ox,oy,vw,vh);
  // hearts
  const hs=Math.max(1,Math.round(z*.018));const hw=9*hs,hh=8*hs;ctx.imageSmoothingEnabled=false;
  for(const u of units){if(u.dead||u.hid||u.stk)continue;const sx=u.x*z+ox,sy=u.y*z+oy;if(sx<-50||sy<-50||sx>vw+50||sy>vh+80)continue;if(u.team==='m'&&u.hp>=u.max)continue;if(u.hp>=u.max&&(z<24*DPR||(u.sel&&sel.length>12))&&!(u.sel&&sel.length<=12))continue;
@@ -1641,15 +1647,15 @@ let resKey='';
 function refreshRes(){const show=RES.filter(r=>r==='wood'||r==='stone'||r==='bread'||(resources[r]||0)>0);const key=show.join(',');const box=$('res');
  if(key!==resKey){resKey=key;box.innerHTML=show.map(r=>'<div class="chip" title="'+r+'"><img src="'+(iconCache['r_'+r]||(iconCache['r_'+r]=iconBrick(RESCOL[r],20)))+'" alt=""><span id="r_'+r+'">0</span><i>'+r+'</i></div>').join('');}
  for(const r of show){const e=$('r_'+r);if(e){const v=String(resources[r]||0);if(e.textContent!==v)e.textContent=v;}}}
-function refreshClock(){const e=$('clock');if(!e)return;const n=isNight();e.classList.toggle('night',n);const t=n?'Night '+dayN:'Day '+dayN;const T=$('clockT');if(T.textContent!==t)T.textContent=t;const f=n?(dayT-DAYLEN)/(CYC-DAYLEN):dayT/DAYLEN;$('clockB').style.width=Math.round((1-f)*100)+'%';$('clockB').style.background=n?'#5B6FB5':'#4caf3a';}
+function refreshClock(){const e=$('clock');if(!e)return;const n=isNight();e.classList.toggle('night',n);const t=(n?'Night '+dayN:'Day '+dayN)+(MAPTYPE==='camp'?' · '+SEASONS[seasonIdx()].n:'');const T=$('clockT');if(T.textContent!==t)T.textContent=t;const f=n?(dayT-DAYLEN)/(CYC-DAYLEN):dayT/DAYLEN;$('clockB').style.width=Math.round((1-f)*100)+'%';$('clockB').style.background=n?'#5B6FB5':'#4caf3a';}
 function setSel(list){for(const u of sel)u.sel=false;sel=list.filter(u=>!u.dead);for(const u of sel)u.sel=true;if(sel.length)selS=null;if(MAPTYPE!=='camp'){const ps=new Set(sel.map(u=>u.party));selParty=ps.size===1?parties.find(p=>p.id===[...ps][0])||null:null;}else selParty=null;lastInfo=null;updateInfo();}
 let jobKey='';
 function refreshJobButtons(){const c={};for(const u of units)if(u.team==='p'&&!u.dead)c[u.job]=(c[u.job]||0)+1;const js=PJOBS.filter(j=>c[j]);const key=js.map(j=>j+c[j]).join(',');if(key===jobKey)return;jobKey=key;const box=$('jobs');if(!box)return;
  box.innerHTML=js.map(j=>'<button class="btn jb" data-job="'+j+'" title="'+JOBS[j].n+'"><img src="'+iconJob(j)+'" alt=""><b>'+c[j]+'</b></button>').join('')+'<button class="btn jb" data-job="all">All '+Object.values(c).reduce((a,b)=>a+b,0)+'</button>';
  box.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>{const j=b.dataset.job;const list=units.filter(u=>u.team==='p'&&!u.dead&&!u.hid&&(j==='all'||u.job===j));const same=list.length&&list.every(u=>u.sel)&&sel.length===list.length;setSel(same?[]:list);hint(same?'Deselected':list.length+' '+(j==='all'?'units':JOBS[j].n+(list.length===1?'':'s'))+' selected');});
  if($('jobsp').classList.contains('open'))refreshJobs();}
-function openSheet(id){['buildp','jobsp','embarkp','menup'].forEach(x=>$(x).classList.toggle('open',x===id&&!$(x).classList.contains('open')));if(id==='buildp')refreshBuild();if(id==='jobsp')refreshJobs();if(id==='embarkp')refreshEmbark();}
-function closeSheets(){['buildp','jobsp','embarkp','menup'].forEach(x=>$(x).classList.remove('open'));}
+function openSheet(id){['buildp','jobsp','embarkp','menup','colonyp'].forEach(x=>$(x).classList.toggle('open',x===id&&!$(x).classList.contains('open')));if(id==='buildp')refreshBuild();if(id==='jobsp')refreshJobs();if(id==='colonyp')v6RefreshColony();if(id==='embarkp')refreshEmbark();}
+function closeSheets(){['buildp','jobsp','embarkp','menup','colonyp'].forEach(x=>$(x).classList.remove('open'));}
 function refreshBuild(){const tabs=$('buildTabs');tabs.innerHTML=MENUCATS.map(c=>'<button class="btn '+(c===buildCat?'on':'')+'" data-cat="'+c+'">'+c+'</button>').join('');tabs.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{buildCat=b.dataset.cat;refreshBuild();});
  const hasCraft=cnt('station','craft')>0;const box=$('buildList');
  box.innerHTML=MENU.filter(m=>m.cat===buildCat).map(m=>{const sp=specOfItem(m);const locked=m.kind==='station'&&m.sub!=='craft'&&!hasCraft;const lineTxt=m.line?' · per tile':'';
@@ -1688,7 +1694,7 @@ function updateInfo(){let h='';
  if(sel.length===1){const u=sel[0],J=JOBS[u.job];let carry='';if(u.load.n)carry=u.load.n+' '+u.load.t;for(const k in u.carry)if(u.carry[k])carry+=(carry?', ':'')+u.carry[k]+' '+k;if(u.bc)carry+=(carry?', ':'')+costTxt(u.bc);
   const hs=u.house?SMAP.get(u.house):null;
   h='<h4>'+u.name+' · '+(u.tier&&u.job!=='villager'?TIERS[u.tier].n+' ':'')+J.n+(u.ench?' ✦':'')+'</h4>Hearts '+(u.hp/2)+'/'+(u.max/2)+(u.food!=null?' · Food <span class="fbar"><b style="width:'+Math.round(u.food)+'%;background:'+(u.food<35?'#E8A000':'#D9A441')+'"></b></span>':'')+
-   '<br>Tool: '+TOOLN[u.job]+(u.dura&&u.job!=='villager'?' ('+u.dura+' uses)':'')+' · Bed: '+(hs?'house #'+hs.id:'none')+'<br>Carrying: '+(carry||'nothing')+'<br>Doing: '+describe(u);
+   v6Info(u)+'<br>Tool: '+TOOLN[u.job]+(u.dura&&u.job!=='villager'?' ('+u.dura+' uses)':'')+' · Bed: '+(hs?'house #'+hs.id:'none')+'<br>Carrying: '+(carry||'nothing')+'<br>Doing: '+describe(u);
   if(u.job==='villager'&&MAPTYPE==='camp')h+='<div class="acts"><button class="btn small" id="iJobs">Give a job…</button></div>';}
  else if(sel.length>1){const c={};for(const u of sel)c[u.job]=(c[u.job]||0)+1;h='<h4>'+(selParty?'Party '+selParty.id+' · ':'')+sel.length+' selected</h4>'+Object.keys(c).map(k=>c[k]+' '+JOBS[k].n).join(', ')+'<br><span style="opacity:.7">'+(MAPTYPE==='camp'?'Tap the map to send them there for a while.':'Tap the map: the party stacks up, walks there and each job works its own task.')+'</span>';}
  else if(selS&&SMAP.get(selS.id)){const s=selS,sp=sSpec(s.kind,s.tier,s.sub);h='<h4>'+sp.n+'</h4>';
@@ -1785,11 +1791,145 @@ function frame(now){const rdt=Math.min(.1,(now-last)/1000);last=now;
  uiT-=rdt;if(uiT<=0){uiT=.25;refreshRes();refreshClock();refreshBanner();updateInfo();refreshJobButtons();if(MAPTYPE==='camp')refreshQuest();}
  requestAnimationFrame(frame);}
 
+// ================= V0.6 COLONY SIM UPDATE =================
+// RimWorld: traits, moods, mental breaks, storyteller events. Dwarf Fortress: ale, skills, seasons.
+// Dungeons of Syx: colony overview + trade. Minecraft: creepers.
+const SEASONS=[{n:'Spring',grow:1.15,tint:'rgba(110,210,110,.05)'},{n:'Summer',grow:1.4,tint:'rgba(255,205,70,.07)'},{n:'Autumn',grow:1,tint:'rgba(225,115,30,.10)'},{n:'Winter',grow:.3,tint:'rgba(185,212,255,.14)'}];
+const SEASON_DAYS=4;
+const seasonIdx=()=>Math.floor((dayN-1)/SEASON_DAYS)%4;
+const TRAITS={hard:{n:'Hard worker',not:'lazy'},lazy:{n:'Slacker',not:'hard'},brave:{n:'Brave'},glutton:{n:'Glutton'},optimist:{n:'Optimist',mood:7,not:'pessimist'},pessimist:{n:'Pessimist',mood:-7,not:'optimist'},drinker:{n:'Fond of ale'},nimble:{n:'Nimble'}};
+const TRAITKEYS=Object.keys(TRAITS);
+const RANKS=['Novice','Apprentice','Journeyman','Skilled','Expert','Master','Grandmaster','Legend'];
+const lvlOf=xp=>Math.min(7,Math.floor(Math.sqrt((xp||0)/5)));
+const hasTrait=(u,k)=>!!(u&&u.tr&&u.tr.includes(k));
+let V6;
+function v6Reset(){V6={acc:0,season:0,ev:{next:100,festT:0,coldT:0,rainT:0,droughtT:0,merchT:0},offers:[],lastEv:''};}
+v6Reset();
+JOBS.creeper={n:'Creeper',hp:3,spd:1.7,shirt:'#4FA33A',pants:'#2E7D2A',skin:'#6CC04A',fight:'melee',dmg:0,mob:1};
+KI.tavern={n:'Tavern',w:3,h:3,block:1,cost:{wood:28,stone:10},work:26,hp:300};
+KI.brewery={n:'Brewery',w:2,h:2,block:1,cost:{wood:10,stone:6},work:14,hp:200};
+MENU.push({id:'tavern',cat:'Social',kind:'tavern',note:'3×3 · villagers drink ale here for mood · warm light'},{id:'brewery',cat:'Social',kind:'brewery',note:'2×2 · turns 3 wheat into 2 ale · farmers grow the wheat'});
+MENUCATS.push('Social');
+// ---- traits & skills
+function v6Traits(u){if(u.tr)return;const a=[],n=Math.random()<.35?1:2;let g=0;while(a.length<n&&g++<30){const k=TRAITKEYS[Math.floor(Math.random()*TRAITKEYS.length)];if(a.includes(k)||a.some(x=>TRAITS[x].not===k||TRAITS[k].not===x))continue;a.push(k);}u.tr=a;}
+function v6Xp(u,n){if(!u||u.team!=='p'||!n)return;const o=lvlOf(u.xp);u.xp=(u.xp||0)+n;const l=lvlOf(u.xp);if(l>o){addFloat(u.x,u.y-1.2,'Level up!','#8CFF8C');spawnBits(u.x,u.y,.6,['#8CFF8C','#FFF27A'],10,1.6);if(l>=3)log(u.name+' the '+JOBS[u.job].n+' is now '+RANKS[l]+'.');}}
+function v6DepositXp(u){let n=(u.load&&u.load.n)||0;for(const k in u.carry)n+=u.carry[k]||0;if(n)v6Xp(u,n);}
+const v6MoodOf=u=>u.mood==null?60:u.mood;
+function v6Work(u){if(!u||u.team!=='p')return 1;let m=1+.07*lvlOf(u.xp);if(hasTrait(u,'hard'))m*=1.2;if(hasTrait(u,'lazy'))m*=.85;const md=v6MoodOf(u);if(md<25)m*=.75;else if(md>=80)m*=1.1;return m;}
+function v6Spd(u){if(u.team!=='p')return 1;let m=1;if(hasTrait(u,'nimble'))m*=1.15;if(v6MoodOf(u)<25)m*=.85;return m;}
+function v6Hunger(u){let m=1;if(hasTrait(u,'glutton'))m*=1.35;if(seasonIdx()===3)m*=1.2;if(V6.ev.coldT>0)m*=1.4;return m;}
+function v6Dmg(u){if(!u||u.team!=='p')return 0;return(hasTrait(u,'brave')?1:0)+(lvlOf(u.xp)>=4?1:0);}
+function v6Pack(u,o){o.xp=u.xp;o.tr=u.tr;o.aleT=u.aleT;}
+function v6Unpack(u,p){u.xp=p.xp||0;u.tr=p.tr;u.aleT=p.aleT||0;}
+function v6Grow(){const E=V6.ev;return SEASONS[seasonIdx()].grow*(E.rainT>0?1.6:1)*(E.droughtT>0?.2:1);}
+function v6OnKill(v,src){if(v.team==='p'&&MAPTYPE==='camp'){for(const u of pUnits())if(u!==v)addTT(u,'Lost a friend',-10,160);}if(src&&src.team==='p'&&JOBS[v.job]&&JOBS[v.job].mob)v6Xp(src,4);}
+// ---- mood
+function addTT(u,k,v,t){(u.tt||(u.tt={}))[k]={v,t};}
+const DECOR_B={torch:.4,lantern:.7,flowers:.6,banner:.8,well:1.5,tavern:2},WARM={torch:1,lantern:1,tavern:1};
+function v6Mood(u,decor){const th=[],add=(t,v)=>{if(v)th.push([t,v]);};const f=u.food==null?80:u.food;
+ if(f>=70)add('Well fed',4);else if(f<5)add('Starving',-16);else if(f<25)add('Hungry',-7);
+ const h=u.house?SMAP.get(u.house):null;add(h?'Own bed':'No bed',h?3:-7);
+ const ax=h?h.x+1.5:chest.x+.5,ay=h?h.y+1.5:chest.y+.5;let beauty=0,warm=0;
+ for(const d of decor){if(Math.hypot(d.x-ax,d.y-ay)<=8){beauty+=d.b;if(d.warm)warm++;}}
+ if(beauty>=.5)add('Pleasant surroundings',Math.min(8,Math.max(1,Math.round(beauty*1.5))));else add('Bleak surroundings',-2);
+ for(const k of u.tr||[]){const T=TRAITS[k];if(T.mood)add(T.n,T.mood);}
+ if(u.aleT>0)add('Had a drink',hasTrait(u,'drinker')?14:8);else if(hasTrait(u,'drinker')&&!(resources.ale>0))add('Craving ale',-8);
+ if(raid.state==='active')add('Under attack',-5);
+ if(V6.ev.festT>0)add('Festival!',12);
+ if(seasonIdx()===3){if(warm>=2)add('Cozy fire',2);else add('Freezing',-6);}
+ if(V6.ev.coldT>0&&warm<3)add('Cold snap',-5);
+ if(u.tt)for(const k in u.tt)add(k,u.tt[k].v);
+ let m=55;for(const t of th)m+=t[1];u.mood=Math.max(0,Math.min(100,m));u.thoughts=th;}
+function v6Break(u){const k=['wander','tantrum','binge'][Math.floor(Math.random()*3)];u.breakK=k;u.breakT=25+Math.random()*15;u.lowT=0;u.tgtU=null;release(u);u.state='idle';
+ if(k==='binge'){let n=0;while(n<3&&foodTotal()>0){eatFrom();n++;}u.food=100;}
+ log(u.name+' snapped: '+(k==='wander'?'wandering off in a daze':k==='tantrum'?'throwing a tantrum':'stress eating')+'. Raise their mood!');addFloat(u.x,u.y-1.2,'!!','#FF5A4F');}
+function v6BreakAI(u,dt){u.breakT-=dt;if(u.breakT<=0||raid.state!=='none'||isNight()){const ended=u.breakT<=0;u.breakT=0;if(ended){addTT(u,'Got it out of their system',14,150);log(u.name+' calmed down.');}return false;}
+ if(u.breakK==='tantrum'){let best=null,bd=14;for(const s of structs){if(!s.built||s.kind==='road'||s.kind==='farm'||s.kind==='flowers')continue;const d=Math.hypot(s.x+s.w/2-u.x,s.y+s.h/2-u.y);if(d<bd){bd=d;best=s;}}
+  if(best){u.doing='throwing a tantrum';const st=follow(u,'b'+IDX(best.x,best.y),dt);if(st===1){u.moving=false;if(u.cd<=0){u.cd=1;u.swing=1;best.hp=Math.max(1,best.hp-6);spawnBits(best.x+.5,best.y+.5,.5,['#8B5A2B','#ddd'],4,1.2);addFloat(u.x,u.y-1,'#@%!','#FF5A4F');}return true;}if(st===0)return true;}}
+ wanderAI(u,dt,{x:u.x,y:u.y},8);u.doing=u.breakK==='binge'?'stress eating':u.breakK==='tantrum'?'looking for something to kick':'wandering off in a daze';return true;}
+// ---- ale & tavern
+function v6Social(u,dt){if(u.drinkCd>0)u.drinkCd-=dt;if(!(resources.ale>0)||u.aleT>0||u.drinkCd>0||u.bc)return false;if(!(hasTrait(u,'drinker')||v6MoodOf(u)<65))return false;
+ const tav=structs.find(s=>s.kind==='tavern'&&s.built);const idx=tav?IDX(tav.x,tav.y):chest.i;u.doing=tav?'heading to the tavern':'fetching a drink';const st=follow(u,'b'+idx,dt);
+ if(st===1){if(resources.ale>0){resources.ale--;u.aleT=300;addFloat(u.x,u.y-1,'Cheers!','#F2C14E');spawnBits(u.x,u.y,.5,['#F2C14E','#fff'],5,1);if(tav)addTT(u,'Socialized at the tavern',5,240);}else u.drinkCd=20;return true;}
+ if(st<0){u.drinkCd=20;return false;}return true;}
+// ---- storyteller
+function v6EdgeSpot(){for(let k=0;k<40;k++){const side=Math.floor(Math.random()*4);const x=side===0?2:side===1?W-3:ri2(2,W-3),y=side===2?2:side===3?H-3:ri2(2,H-3);if(walk(IDX(x,y))&&!occupied(x+.5,y+.5))return{x:x+.5,y:y+.5};}return null;}
+const OFFERS=[{g:{wood:30},r:{gold:2}},{g:{stone:30},r:{gold:2}},{g:{wheat:10},r:{gold:1}},{g:{gold:1},r:{bread:8}},{g:{gold:2},r:{ale:4}},{g:{gold:2},r:{iron:3}},{g:{gold:3},r:{lapis:2}},{g:{gold:3},r:{diamond:1}},{g:{gold:1},r:{coal:6}},{g:{gold:2},r:{wool:4}},{g:{gold:2},r:{leather:3}}];
+function v6MakeOffers(){const sells=OFFERS.filter(o=>o.g.gold==null),buys=OFFERS.filter(o=>o.g.gold!=null);const pick=(a,n)=>a.slice().sort(()=>Math.random()-.5).slice(0,n);return[...pick(sells,2),...pick(buys,3)].map(o=>({g:{...o.g},r:{...o.r},done:false}));}
+function v6Trade(i){const o=V6.offers[i];if(!o||o.done||V6.ev.merchT<=0)return;if(!costOk(o.g)){toast('Not enough '+Object.keys(o.g).join(', ')+'.');return;}for(const k in o.g)resources[k]-=o.g[k];for(const k in o.r)resources[k]=(resources[k]||0)+o.r[k];o.done=true;toast('Trade done: '+costTxt(o.g)+' for '+costTxt(o.r)+'.');v6RefreshColony();}
+const V6EV=[
+ {k:'wanderer',w:p=>p.length<30?(bedCount()>p.length?3:.7):0,run:p=>{const sp=v6EdgeSpot();if(!sp)return;const u=makeUnit('villager',null,sp.x,sp.y,'p');u.home={x:chest.x+.5,y:chest.y+.5};u.wc={x:chest.x+.5,y:chest.y+.5};u.R=defaultR;u.food=70;u.xp=25+Math.floor(Math.random()*40);v6Traits(u);units.push(u);assignSlots();assignBeds();refreshJobButtons();log('A wanderer, '+u.name+', joins the camp ('+u.tr.map(k=>TRAITS[k].n).join(', ')+').');}},
+ {k:'merchant',w:()=>V6.ev.merchT>0?0:3,run:()=>{V6.ev.merchT=90;V6.offers=v6MakeOffers();log('A traveling merchant arrives for 90s. Open Colony to trade.');}},
+ {k:'blight',w:()=>cnt('farm')>=4&&seasonIdx()!==3?1.5:0,run:()=>{let n=0;for(let i=0;i<N;i++)if(Gd[i]===G.FARM&&Wh[i]>1&&Math.random()<.7){Wh[i]=1;Dc[i]=0;markTile(i%W,(i/W)|0);n++;}log(n?'Blight! '+n+' crops withered.':'A blight passes, but there was nothing ripe to lose.');}},
+ {k:'festival',w:p=>p.length>=5&&foodTotal()>=p.length?2:0,run:p=>{let n=Math.min(foodTotal(),Math.ceil(p.length/2));const used=n;while(n-->0)eatFrom();V6.ev.festT=180;spawnBits(chest.x+.5,chest.y+.5,.8,['#FF5A4F','#FFD21F','#4CAF3A','#3C7DE0'],30,2.5);log('Harvest festival! The colony feasts ('+used+' food) and morale soars.');}},
+ {k:'meteor',w:()=>dayN>=2?2.5:0,run:()=>{let sp=null;for(let k=0;k<60&&!sp;k++){const a=Math.random()*6.283,r=6+Math.random()*8,x=Math.round(chest.x+Math.cos(a)*r),y=Math.round(chest.y+Math.sin(a)*r);if(inb(x,y)&&walk(IDX(x,y)))sp={x,y};}if(!sp)return;
+   const g={iron:2+Math.floor(Math.random()*3),coal:3+Math.floor(Math.random()*4)};if(Math.random()<.2)g.gold=1;if(Math.random()<.15)g.diamond=1;for(const k in g)resources[k]=(resources[k]||0)+g[k];
+   spawnBits(sp.x+.5,sp.y+.5,.5,['#FF8A1F','#FFD21F','#444','#fff'],40,3.2);addFloat(sp.x+.5,sp.y-.3,'IMPACT!','#FF8A1F');log('A meteorite crashed nearby! Salvaged '+costTxt(g)+'.');}},
+ {k:'coldsnap',w:()=>seasonIdx()===3?4:seasonIdx()===2?.8:0,run:()=>{V6.ev.coldT=120;log('A cold snap! Hunger rises and mood drops unless people are near fire.');}},
+ {k:'rain',w:()=>seasonIdx()===3?0:3,run:()=>{V6.ev.rainT=100;growWheat(1);log('Rain falls. Crops grow faster.');}},
+ {k:'drought',w:()=>seasonIdx()===1?3:0,run:()=>{V6.ev.droughtT=110;log('Drought! Crops barely grow for a while.');}}];
+function v6Events(pop){const E=V6.ev;if(campClock<E.next)return;if(raid.state!=='none'||isNight()||pop.length<2){E.next=campClock+20;return;}
+ const opts=V6EV.map(e=>[e,e.w(pop)||0]).filter(o=>o[1]>0&&o[0].k!==V6.lastEv);const tot=opts.reduce((a,o)=>a+o[1],0);if(!tot){E.next=campClock+30;return;}
+ let r=Math.random()*tot,pick=opts[0][0];for(const o of opts){if((r-=o[1])<=0){pick=o[0];break;}}V6.lastEv=pick.k;pick.run(pop);E.next=campClock+70+Math.random()*60;}
+function v6Tick(dt){V6.acc+=dt;if(V6.acc<1)return;V6.acc-=1;const pop=pUnits(),E=V6.ev;
+ for(const k of['festT','coldT','rainT','droughtT','merchT'])if(E[k]>0)E[k]--;if(E.merchT<=0&&V6.offers.length)V6.offers=[];
+ const si=seasonIdx();if(si!==V6.season){V6.season=si;log(SEASONS[si].n+' begins'+(si===3?'. Crops barely grow and people freeze: build torches and a tavern.':si===1?'. Crops grow fast, but beware drought.':'.'));}
+ const decor=[];for(const s of structs){if(!s.built)continue;const b=DECOR_B[s.kind];if(b)decor.push({x:s.x+s.w/2,y:s.y+s.h/2,b,warm:!!WARM[s.kind]});}
+ for(const u of pop){v6Traits(u);if(u.xp==null)u.xp=0;if(u.tt)for(const k in u.tt){if(--u.tt[k].t<=0)delete u.tt[k];}if(u.aleT>0)u.aleT--;v6Mood(u,decor);
+  if(u.breakT>0)continue;if(u.mood<18&&!u.hid&&!isNight()&&raid.state==='none'){u.lowT=(u.lowT||0)+1;if(u.lowT>=12)v6Break(u);}else if(u.lowT>0)u.lowT=Math.max(0,u.lowT-2);}
+ for(const s of structs){if(s.kind!=='brewery'||!s.built)continue;s.brew=Math.min(14,(s.brew||0)+1);if(s.brew>=14&&resources.wheat>=3){resources.wheat-=3;resources.ale=(resources.ale||0)+2;s.brew=0;addFloat(s.x+1,s.y,'+2 ale','#F2C14E');}}
+ v6Events(pop);}
+// ---- raids: creepers + wealth scaling
+const WVAL={wood:.2,stone:.2,bread:.5,fish:.5,meat:.5,milk:.4,wheat:.3,coal:.6,iron:2,gold:4,diamond:10,copper:1,redstone:1.5,lapis:2,emerald:6,leather:.6,wool:.5,feather:.2,ale:1};
+function v6Wealth(){let w=0;for(const k in resources)w+=(resources[k]||0)*(WVAL[k]||0);for(const s of structs)if(s.built)w+=s.kind==='house'?40:s.kind==='wall'?2:s.kind==='station'?15:(s.kind==='tavern'||s.kind==='brewery')?35:5;return Math.round(w);}
+function v6Threat(){return Math.min(4,Math.floor(v6Wealth()/250));}
+function v6Mob(m){return(raid.n>=1&&m%4===3)?'creeper':(m%3===2?'skeleton':'zombie');}
+function v6Creeper(u,dt){let go=false;for(const v of units){if(v.dead||v.team==='m'||v.hid||v.stk)continue;if(Math.hypot(v.x-u.x,v.y-u.y)<1.5){go=true;break;}}
+ if(!go&&u.stuckT>1)go=true;if(!go&&Math.hypot(chest.x+.5-u.x,chest.y+.5-u.y)<1.7)go=true;
+ if(!go){u.fuse=0;u.hissed=0;return false;}
+ u.fuse=(u.fuse||0)+dt;u.moving=false;u.flash=.2;if(!u.hissed){u.hissed=1;addFloat(u.x,u.y-1,'sssss','#9BE37A');}
+ if(u.fuse>=1.1)v6Boom(u);return true;}
+function v6Boom(u){const x=u.x,y=u.y;spawnBits(x,y,.5,['#FF8A1F','#FFD21F','#444','#9BE37A'],36,3);addFloat(x,y-.4,'BOOM!','#FF8A1F');
+ for(const v of units){if(v.dead||v.team==='m'||v.hid||v.stk)continue;const d=Math.hypot(v.x-x,v.y-y);if(d<2.6)hurt(v,d<1.3?4:2,null);}
+ for(const s of structs.slice()){if(!s.built)continue;if(Math.hypot(s.x+s.w/2-x,s.y+s.h/2-y)<2.2+s.w/2){s.hp-=90;if(s.hp<=0)destroyS(s);}}
+ if(Math.hypot(chest.x+.5-x,chest.y+.5-y)<2.2)raiderSteal(u);u.dead=true;}
+// ---- drawing
+function v6DrawTavern(c,S,X,Y,s){const w=3*s,lw=Math.max(1.5,s*.05);sfill(c,X+s*.06,Y+s*.06,w-s*.12,w-s*.12,'#7A4A22',lw);c.fillStyle='#B3202A';for(let k=0;k<6;k+=2)c.fillRect(X+s*.1+k*(w-s*.2)/6,Y+s*.1,(w-s*.2)/6,w-s*.2);
+ sfill(c,X+w/2-s*.5,Y+w/2-s*.42,s,s*.84,'#F5E6C8',lw);c.fillStyle='#E0A030';c.fillRect(X+w/2-s*.17,Y+w/2-s*.14,s*.3,s*.36);c.fillStyle='#fff';c.fillRect(X+w/2-s*.17,Y+w/2-s*.2,s*.3,s*.1);c.strokeStyle='#8A5A1A';c.lineWidth=lw;c.beginPath();c.arc(X+w/2+s*.17,Y+w/2+s*.04,s*.1,-1.2,1.2);c.stroke();
+ c.fillStyle='#4A2A12';c.fillRect(X+w/2-s*.25,Y+w-s*.15,s*.5,s*.1);}
+function v6DrawBrewery(c,S,X,Y,s){const w=2*s,lw=Math.max(1.5,s*.05);sfill(c,X+s*.06,Y+s*.06,w-s*.12,w-s*.12,'#8A6A3E',lw);for(const[a,b]of[[.5,.5],[1.5,.5],[.5,1.5],[1.5,1.5]]){dot(c,X+s*a,Y+s*b,s*.36,DARK);dot(c,X+s*a,Y+s*b,s*.33,'#A86D3A');dot(c,X+s*a,Y+s*b,s*.2,'#E0A030');}}
+function v6DrawSeason(c,vw,vh,z){if(MAPTYPE!=='camp')return;const si=seasonIdx();c.fillStyle=SEASONS[si].tint;c.fillRect(0,0,vw,vh);
+ if(V6.ev.rainT>0){c.fillStyle='rgba(40,62,95,.13)';c.fillRect(0,0,vw,vh);c.strokeStyle='rgba(190,215,255,.55)';c.lineWidth=Math.max(1,DPR);c.beginPath();for(let k=0;k<110;k++){const x=((k*0.6180339)%1)*vw,y=(((k*0.7548776)+simTime*(1.4+(k%4)*.2))%1)*vh;c.moveTo(x,y);c.lineTo(x-z*.12,y+z*.5);}c.stroke();}
+ if(si===3){c.fillStyle='rgba(255,255,255,.85)';for(let k=0;k<70;k++){const x=((k*0.6180339)%1)*vw+Math.sin(simTime*.9+k)*z*.35,y=(((k*0.7548776)+simTime*.05*(1+(k%3)*.35))%1)*vh,s=DPR*(1.4+(k%3)*.7);c.fillRect(x,y,s,s);}}}
+function v6DrawUnits(c,z,ox,oy,vw,vh){if(MAPTYPE!=='camp'||z<15*DPR)return;c.textAlign='center';c.textBaseline='middle';c.font='900 '+Math.round(z*.3)+'px system-ui,sans-serif';
+ for(const u of units){if(u.team!=='p'||u.dead||u.hid||u.stk||u.mood==null)continue;const low=u.breakT>0||u.mood<25,high=u.mood>=85;if(!low&&!high)continue;const sx=u.x*z+ox+z*.32,sy=u.y*z+oy-z*.62;if(sx<-30||sy<-30||sx>vw+30||sy>vh+30)continue;
+  c.fillStyle=low?'#E3342F':'#4CAF3A';c.beginPath();c.arc(sx,sy,z*.17,0,6.2832);c.fill();c.fillStyle='#fff';c.fillText(low?'!':'\u266A',sx,sy+z*.01);}c.textBaseline='alphabetic';}
+// ---- UI
+const mcol=m=>m<25?'#E3342F':m<45?'#E8A000':m<75?'#9AA7B2':'#4CAF3A';
+function v6Info(u){if(u.team!=='p'||MAPTYPE!=='camp')return'';const md=Math.round(v6MoodOf(u)),L=lvlOf(u.xp);
+ let h='<br>Mood <span class="fbar"><b style="width:'+md+'%;background:'+mcol(md)+'"></b></span> '+md+(u.breakT>0?' · BREAKDOWN':'')+' · '+RANKS[L]+' (Lv '+L+')';
+ if(u.tr&&u.tr.length)h+='<br><span style="opacity:.8">'+u.tr.map(k=>TRAITS[k].n).join(', ')+'</span>';
+ if(u.thoughts&&u.thoughts.length)h+='<br><span style="font-size:11px;opacity:.7">'+u.thoughts.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4).map(t=>escapeH(t[0])+' '+(t[1]>0?'+':'')+t[1]).join(' · ')+'</span>';return h;}
+function v6Banner(){if(MAPTYPE!=='camp')return'';const E=V6.ev;let h='';if(E.merchT>0)h+='<div>Merchant · '+E.merchT+'s</div>';if(E.festT>0)h+='<div>Festival · '+E.festT+'s</div>';if(E.coldT>0)h+='<div style="background:#2B5C9C;box-shadow:0 3px 0 #1B3A66">Cold snap</div>';if(E.rainT>0)h+='<div>Rain</div>';if(E.droughtT>0)h+='<div>Drought</div>';return h;}
+function v6RefreshColony(){const box=$('colonyList');if(!box)return;if(MAPTYPE!=='camp'){box.innerHTML='<div style="padding:8px">The colony overview works at camp.</div>';return;}
+ const p=pUnits(),n=p.length,si=seasonIdx(),avg=n?Math.round(p.reduce((a,u)=>a+v6MoodOf(u),0)/n):0,fd=n?foodTotal()/(n*1.4):0,th=v6Threat(),left=(Math.floor((dayN-1)/SEASON_DAYS)+1)*SEASON_DAYS+1-dayN;
+ const brk=p.filter(u=>u.breakT>0).length,low=p.filter(u=>v6MoodOf(u)<25).length;
+ let h='<div class="mrow" style="flex-wrap:wrap;gap:6px 14px;font-weight:800;font-size:13px"><span>'+SEASONS[si].n+' · '+left+' day'+(left===1?'':'s')+' left</span><span>Pop '+n+' / beds '+bedCount()+'</span><span>Avg mood <span style="color:'+mcol(avg)+'">'+avg+'</span></span><span>Food ≈ '+fd.toFixed(1)+' days</span><span>Wealth '+v6Wealth()+'</span><span>Raid threat +'+th+'</span><span>Ale '+(resources.ale||0)+'</span></div>';
+ if(brk||low)h+='<div style="color:#B3261E;font-weight:800;font-size:12px;margin-top:4px">'+(brk?brk+' on a mental break. ':'')+(low?low+' very unhappy.':'')+' Try ale, a tavern, flowers, torches, beds, food.</div>';
+ const E=V6.ev;if(E.merchT>0&&V6.offers.length){h+='<h4 style="font-size:13px;margin:8px 0 4px">Traveling merchant · '+E.merchT+'s left</h4><div style="display:flex;flex-wrap:wrap;gap:5px">'+V6.offers.map((o,i)=>'<button class="btn small '+(o.done?'':costOk(o.g)?'green':'')+'" data-offer="'+i+'" '+(o.done?'disabled':'')+'>'+costTxt(o.g)+' → '+costTxt(o.r)+'</button>').join('')+'</div>';}
+ h+='<h4 style="font-size:13px;margin:8px 0 4px">Colonists</h4><div style="display:flex;flex-direction:column;gap:3px">'+p.slice().sort((a,b)=>v6MoodOf(a)-v6MoodOf(b)).map(u=>{const md=Math.round(v6MoodOf(u));return'<button class="btn small" data-uid="'+u.id+'" style="display:flex;align-items:center;gap:6px;justify-content:flex-start;height:28px;font-weight:700"><span style="width:92px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escapeH(u.name)+' · '+JOBS[u.job].n+'</span><span class="fbar" style="width:60px"><b style="width:'+md+'%;background:'+mcol(md)+'"></b></span><span style="font-size:11px;min-width:24px">'+md+'</span><span style="font-size:11px;opacity:.7">Lv'+lvlOf(u.xp)+(u.breakT>0?' BREAK':'')+'</span></button>';}).join('')+'</div>';
+ if(box._h!==h){box.innerHTML=h;box._h=h;}}
+function v6Init(){const b=document.createElement('button');b.className='btn';b.id='colonyBtn';b.textContent='Colony';$('jobsBtn').after(b);
+ const sh=document.createElement('div');sh.id='colonyp';sh.className='sheet';sh.innerHTML='<h4>Colony <button class="btn small" id="colonyClose">Close</button></h4><div class="body" id="colonyList"></div>';document.body.appendChild(sh);
+ b.onclick=()=>{openSheet('colonyp');};$('colonyClose').onclick=closeSheets;
+ $('colonyList').onclick=e=>{const o=e.target.closest('[data-offer]');if(o){v6Trade(+o.dataset.offer);return;}const r=e.target.closest('[data-uid]');if(r){const u=units.find(v=>v.id===+r.dataset.uid);if(u){closeSheets();setSel([u]);centerOn(u.x,u.y);}}};
+ setInterval(()=>{if(sh.classList.contains('open'))v6RefreshColony();const m=V6.ev.merchT>0&&MAPTYPE==='camp';b.textContent=m?'Merchant!':'Colony';b.classList.toggle('green',m);},700);}
+
 // ================= BOOT =================
-function boot(){resize();buildHearts();buildUI();const q=new URLSearchParams(location.hash.slice(1));const type=GEN[q.get('map')]?q.get('map'):'camp';const seed=q.get('seed')||'lego';
+function boot(){resize();buildHearts();buildUI();v6Init();const q=new URLSearchParams(location.hash.slice(1));const type=GEN[q.get('map')]?q.get('map'):'camp';const seed=q.get('seed')||'lego';
  setStyle(STY[+q.get('style')]?+q.get('style'):4);$('style').value=style;defaultZoom();generate(type,seed);if(q.get('z'))cam.z=+q.get('z')*DPR;
  log('Welcome! 12 jobless villagers, 24 bread and 8 stone. Embark to the Forest for wood, then build a Crafting Table.');requestAnimationFrame(frame);}
-window.MC={generate,update:(sec)=>{const n=Math.round(sec/STEP);for(let k=0;k<n;k++)update(STEP);flushCaches();render();},get units(){return units;},cam,centerOn,resources,spawnSquad,setSel,command:(x,y)=>command({x,y}),render:()=>{flushCaches();render();},
+window.MC={v6:()=>V6,v6Event:k=>{const e=V6EV.find(x=>x.k===k);if(e)e.run(pUnits());},v6Wealth,SEASONS,generate,update:(sec)=>{const n=Math.round(sec/STEP);for(let k=0;k<n;k++)update(STEP);flushCaches();render();},get units(){return units;},cam,centerOn,resources,spawnSquad,setSel,command:(x,y)=>command({x,y}),render:()=>{flushCaches();render();},
  stats:()=>{const p=pUnits();const jobs={};for(const u of p)jobs[u.job]=(jobs[u.job]||0)+1;return{units:units.length,pop:p.length,jobs,mobs:units.filter(u=>u.team==='m').length,res:{...resources},chest,map:MAPTYPE,onExpedition,trips,woodBrought,campSecure,assignedJobs,style,
   structs:structs.length,built:structs.filter(s=>s.built).length,pending:structs.filter(s=>s.pend).length,houses:cnt('house'),beds:bedCount(),farms:cnt('farm'),walls:cnt('wall')+cnt('gate'),hidden:p.filter(u=>u.hid).length,night:isNight(),dayT,dayN,raid:{...raid},food:foodTotal(),
   avgFood:p.length?p.reduce((a,u)=>a+(u.food||0),0)/p.length:0,eaten:stats5.eaten,arrived:stats5.arrived,heals:stats5.heals||0,parties:parties.map(pp=>({id:pp.id,state:pp.state,n:liveMembers(pp).length,x:pp.mv.x,y:pp.mv.y})),quest:QUEST.map(q=>q.ok())};},
